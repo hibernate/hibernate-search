@@ -149,7 +149,8 @@ In any case:
 
 **If it is a new major or minor release**:
 
-* Reset the migration guide to include only information relevant to the new major or minor.
+* Check that the migration and What's New guides cover the series being released.
+  After cutting a maintenance branch, reset the guides on `main` for the incoming series.
 
 **If it's a `.CR` or `.Final` release**:
 
@@ -229,20 +230,33 @@ If you just released the latest stable, you will need to update other projects:
 
 In any case:
 
-* Make sure to keep the `previous.stable` property in the POM up-to-date
+* Keep the `version.org.hibernate.search.previous-stable` property in the root POM up to date
   on all actively developed branches.
-  The property must point to the latest micro of the previous minor.
-  E.g. let's say you release 5.6.5 while actively working on 5.7,
-  then the development branch for 5.7 must have its `previous.stable` property set to 5.6.5.
+  Use the latest Final in the preceding series. If that series has yet to
+  reach Final, use the latest Final in the series that the baseline currently tracks.
 
-**If it is a new major or minor release**:
+### Preparing a maintenance branch
 
-* Reset the migration guide on the `main` branch if you forgot about it when preparing the release.
-* Create a maintenance branch for the previous series, if not already done:
-  * `git branch <x.(y-1)> <last relevant commit on main>`
-  * Update the version on the new branch if necessary:
-    * `mvn versions:set -DnewVersion=<x.(y-1).z>-SNAPSHOT`
-    * `git add -A`, `commit`
-  * `git push upstream` the new branch
-  * Activate GitHub's "branch protection" features on the newly created maintenance branch:
-    https://github.com/hibernate/hibernate-search/settings/branches/.
+Release the outgoing series from `main` and set the Jenkins
+`DEVELOPMENT_VERSION` to the intended next-series snapshot. For example, release
+`8.4.0.Final` with `DEVELOPMENT_VERSION=9.0.0-SNAPSHOT` to start 9.0 on `main`.
+
+Use the [prepare-maintenance-branch skill](.agents/skills/prepare-maintenance-branch/SKILL.md)
+to prepare local commits for both branches.
+
+* Create the `major.minor` branch at the tagged release commit. Use
+  [update-version.sh](https://github.com/hibernate/hibernate-release-scripts/blob/main/update-version.sh)
+  from a clean worktree to set and commit the next snapshot. For an
+  `8.4.0.Final` cut, use `8.4.1-SNAPSHOT`. For an `8.4.0` CR, Beta, or Alpha cut,
+  use `8.4.0-SNAPSHOT`.
+* Keep both series guides on the maintenance branch. Enable scheduled Jenkins
+  releases for a Final cut and keep them disabled for a prerelease cut.
+* On the updated `main`, reset the migration and What's New guides for the
+  incoming series. Update `version.org.hibernate.search.previous-stable` when the
+  outgoing series has a Final. Add the maintenance branch to the nightly
+  reproducibility matrix and the patch-only Dependabot configuration for Maven
+  dependencies and Elasticsearch and OpenSearch test images.
+
+When publishing the branch, ensure
+[GitHub branch protection](https://github.com/hibernate/hibernate-search/settings/branches/)
+covers it and check that Jenkins discovers the new branch.
