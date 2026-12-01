@@ -1,3 +1,3 @@
 # CockroachDB
 # See https://hub.docker.com/r/cockroachdb/cockroach/tags
-FROM docker.io/cockroachdb/cockroach:v26.3.3@sha256:c26ade775c65d4f4493f994155bb8bd347e9f189e1b699ec8dd6afd000f43aeb
+FROM docker.io/cockroachdb/cockroach:v26.4.1@sha256:13331054ac7b815bcf7d4396e3416d3ef53522be308b5c4a8155079f35fe58a1

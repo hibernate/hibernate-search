@@ -1,3 +1,3 @@
 # PostgreSQL
 # See https://hub.docker.com/_/postgres
-FROM docker.io/postgres:18.6@sha256:5a5a84b19854a9ffaa54082c166ff4ec27473a361e496e5ea167f298f2da9722
+FROM docker.io/postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
