@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        branch: [ 'main', '8.4', '8.2', '7.2' ]
+        branch: [ 'main', '9.0', '8.4', '8.2', '7.2' ]
     uses: hibernate/.github/.github/workflows/reproducible-build-check.yml@main
     with:
       branch: ${{ matrix.branch }}
