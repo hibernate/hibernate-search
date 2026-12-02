@@ -152,7 +152,7 @@
                 - check the commons-codec version to see if it is aligned with the one used in elasticsearch-rest-client-sniffer
                   and if so - remove the commons-codec management.
         -->
-        <version.org.apache.avro>1.12.1</version.org.apache.avro>
+        <version.org.apache.avro>1.12.2</version.org.apache.avro>
         <version.org.jboss.weld>5.1.7.Final</version.org.jboss.weld>
 
         <!-- >>> JDBC Drivers -->
@@ -462,7 +462,7 @@
                 <artifactId>avro</artifactId>
                 <version>${version.org.apache.avro}</version>
             </dependency>
-            <!-- Added to management to align the version between avro and elasticsearch-rest-client-sniffer -->
+            <!-- Keep the version brought transitively by the Elasticsearch REST client up to date. -->
             <dependency>
                 <groupId>commons-codec</groupId>
                 <artifactId>commons-codec</artifactId>
