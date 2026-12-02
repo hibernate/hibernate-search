@@ -141,7 +141,7 @@
         <!-- Make sure to update Ryuk container version in `ryuk.Dockerfile` whenever updating testcontainers to align it with the lib. -->
         <version.testcontainers>2.0.5</version.testcontainers>
 
-        <version.org.checkerframework>3.54.0</version.org.checkerframework>
+        <version.org.checkerframework>3.54.1</version.org.checkerframework>
         <version.org.hamcrest>3.0</version.org.hamcrest>
         <version.org.mockito>5.23.0</version.org.mockito>
         <version.org.assertj.assertj-core>3.27.7</version.org.assertj.assertj-core>
