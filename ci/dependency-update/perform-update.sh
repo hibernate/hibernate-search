@@ -28,7 +28,8 @@ then
 	exit 1
 fi
 
-DEPENDENCY_UPDATE_NAME="$1"
+# Jenkins still passes dotted selectors during the migration.
+DEPENDENCY_UPDATE_NAME="${1//./_}"
 shift
 if (( $# >= 1 ))
 then
