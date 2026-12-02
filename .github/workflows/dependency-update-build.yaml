@@ -1,0 +1,338 @@
+name: Dependency update build
+
+# Select updates, build the original Search artifacts (and ORM PR artifacts if
+# requested), then prepare each update once and fan out its compatibility tests.
+
+on:
+  workflow_dispatch:
+    inputs:
+      orm:
+        description: 'orm'
+        type: boolean
+        default: false
+      lucene9_12:
+        description: 'lucene9_12'
+        type: boolean
+        default: false
+      lucene10:
+        description: 'lucene10'
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      run_all:
+        type: boolean
+        default: false
+      update_job:
+        type: string
+      orm_pr_number:
+        type: string
+      orm_head_sha:
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  DEVELOCITY_ARGS: >-
+    -Ddevelocity.scan.disabled=true -Ddevelocity.cache.local.enabled=false
+    -Ddevelocity.cache.remote.enabled=false -Dscan=false -Dno-build-cache
+  TESTCONTAINERS_REUSE_ENABLE: 'true'
+
+jobs:
+  plan:
+    name: Select dependency updates
+    runs-on: ubuntu-latest
+    outputs:
+      updates: ${{ steps.matrix.outputs.updates }}
+      tests: ${{ steps.matrix.outputs.tests }}
+    steps:
+      - name: Resolve selection
+        id: matrix
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+          EVENT: ${{ github.event_name }}
+          # Each entry defines one update for this Search branch.
+          # id: Manual checkbox key, rules XML suffix,
+          #     and WIP branch suffix used by perform-update.sh.
+          # property: Maven version property to update. Empty for image-only tests.
+          # dependency: Search artifact ID used to find dependent integration tests.
+          # args: Additional Maven arguments for the selected test modules.
+          # allowUnchanged: Permit an empty source patch, e.g. for an image-only
+          #                 update or a snapshot line with no newer version.
+          # orm: Enable ORM PR artifacts and an additional PostgreSQL test.
+          # The planner adds database to test entries after selection.
+          UPDATE_JOBS: |
+            [
+              {"id":"orm","property":"version.org.hibernate.orm","dependency":"hibernate-search-mapper-orm","args":"-am","allowUnchanged":false,"orm":true},
+              {"id":"lucene9_12","property":"version.org.apache.lucene","dependency":"hibernate-search-backend-lucene","args":"-Dtest.elasticsearch.skip=true","allowUnchanged":true,"orm":false},
+              {"id":"lucene10","property":"version.org.apache.lucene.next.updatable","dependency":"hibernate-search-backend-lucene-next","args":"-Dtest.elasticsearch.skip=true -pl :hibernate-search-backend-lucene-next,:hibernate-search-util-internal-integrationtest-backend-lucene-next","allowUnchanged":false,"orm":false}
+            ]
+        run: |
+          # Weekly runs select everything, the ORM wrapper selects one entry,
+          # and manual runs select the checked entries.
+          updates=$(jq -ce --argjson inputs "$INPUTS" --arg event "$EVENT" '
+            map(select(
+              if $inputs.run_all then true
+              elif ($inputs.update_job // "") != "" then .id == $inputs.update_job
+              elif $event == "workflow_dispatch" then $inputs[.id] == true
+              else false
+              end
+            )) | select(length > 0)
+          ' <<< "$UPDATE_JOBS") || {
+            echo "::error::Select at least one valid dependency update job."
+            exit 1
+          }
+          # PR mode requires a complete PR identity and exactly one ORM entry.
+          jq -e --argjson updates "$updates" '
+            (.orm_pr_number // "") as $pr | (.orm_head_sha // "") as $sha |
+            ($pr == "" and $sha == "") or
+            (($pr | test("^[1-9][0-9]*$")) and
+             ($sha | test("^[0-9a-f]{40}$")) and
+             ($updates | length == 1 and .[0].orm))
+          ' <<< "$INPUTS" > /dev/null || {
+            echo "::error::ORM PR mode requires a PR number, a full commit SHA, and only the ORM update."
+            exit 1
+          }
+          # Every update gets the default profile. Only ORM also gets PostgreSQL.
+          tests=$(jq -c '
+            [.[] | . as $update |
+              $update + {database: "h2"},
+              ($update | select(.orm) | . + {database: "postgresql"})]
+          ' <<< "$updates")
+          echo "updates=$updates" >> "$GITHUB_OUTPUT"
+          echo "tests=$tests" >> "$GITHUB_OUTPUT"
+
+  build-search:
+    name: Build original Search
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install original Search artifacts
+        run: |
+          read -ra develocity_args <<< "$DEVELOCITY_ARGS"
+          ./mvnw -B clean install -U -Pdist -DskipTests -DskipITs "${develocity_args[@]}"
+          # Share only the original Search artifacts with downstream jobs.
+          tar -cf "$RUNNER_TEMP/search.tar" -C ~/.m2/repository org/hibernate/search
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-update-search
+          path: ${{ runner.temp }}/search.tar
+          if-no-files-found: error
+
+  build-orm:
+    name: Build ORM PR
+    needs: plan
+    if: inputs.orm_head_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hibernate/hibernate-orm
+          ref: refs/pull/${{ inputs.orm_pr_number }}/head
+          persist-credentials: false
+      - name: Verify the ORM PR commit
+        env:
+          ORM_HEAD_SHA: ${{ inputs.orm_head_sha }}
+        run: |
+          # A new push can move the PR ref between dispatch and checkout.
+          if [[ $(git rev-parse HEAD) != "$ORM_HEAD_SHA" ]]; then
+            echo "::error::The ORM PR head changed after dispatch."
+            exit 1
+          fi
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Publish ORM artifacts locally
+        run: |
+          # Publish into a clean repo so only this PR's ORM artifacts are shared.
+          ./gradlew --no-daemon publishToMavenLocal -x test \
+            -Dmaven.repo.local="$RUNNER_TEMP/orm-maven"
+          compgen -G "$RUNNER_TEMP/orm-maven/org/hibernate/orm/hibernate-core/*/*.jar" > /dev/null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-update-orm
+          path: ${{ runner.temp }}/orm-maven/org/hibernate/orm/
+          if-no-files-found: error
+
+  # Snapshot runs have no ORM PR artifacts, so build-orm may be skipped.
+  prepare:
+    name: Prepare ${{ matrix.id }}
+    needs: [plan, build-search, build-orm]
+    if: >-
+      ${{ !cancelled() && needs.build-search.result == 'success' &&
+        (needs.build-orm.result == 'success' ||
+          (inputs.orm_head_sha == '' && needs.build-orm.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.updates) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # perform-update.sh looks for WIP branches among the fetched refs.
+          fetch-depth: 0
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dependency-update-search
+          path: ${{ runner.temp }}
+      - name: Restore original Search artifacts
+        run: |
+          mkdir -p ~/.m2/repository
+          tar -xf "$RUNNER_TEMP/search.tar" -C ~/.m2/repository
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.orm_head_sha != '' && matrix.orm
+        with:
+          name: dependency-update-orm
+          path: ~/.m2/repository/org/hibernate/orm
+      - name: Prepare dependency update
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+          UPDATE_JOB: ${{ matrix.id }}
+          TEST_DEPENDENCY: ${{ matrix.dependency }}
+          UPDATE_PROPERTY: ${{ matrix.property }}
+          ORM_HEAD_SHA: ${{ inputs.orm_head_sha }}
+          ALLOW_UNCHANGED: ${{ matrix.allowUnchanged }}
+        run: |
+          # Find the affected modules with the original dependencies, as in Jenkins.
+          test_modules=$(ci/list-dependent-integration-tests.sh "$TEST_DEPENDENCY")
+          if [[ -z "$test_modules" ]]; then
+            echo "::error::No integration test modules found for $TEST_DEPENDENCY."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/dependency-update"
+          printf '%s\n' "$test_modules" > "$RUNNER_TEMP/dependency-update/test-modules.txt"
+          # A WIP branch merge may need to create a commit.
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          if [[ -n "$ORM_HEAD_SHA" ]]; then
+            # Apply any WIP merge and pin the version published by the PR build.
+            ci/dependency-update/perform-update.sh "$UPDATE_JOB" ''
+            versions=(~/.m2/repository/org/hibernate/orm/hibernate-core/*)
+            if [[ ${#versions[@]} != 1 || ! -d "${versions[0]}" ]]; then
+              echo "::error::Expected one locally built Hibernate ORM version."
+              exit 1
+            fi
+            export ORM_VERSION="${versions[0]##*/}"
+            if [[ ! "$ORM_VERSION" =~ ^[0-9][0-9A-Za-z._-]*$ ||
+                  ! -f "${versions[0]}/hibernate-core-$ORM_VERSION.jar" ]]; then
+              echo "::error::The local ORM build did not publish a Hibernate Core JAR."
+              exit 1
+            fi
+            perl -i -pe 's{<version\.org\.hibernate\.orm>[^<]+</version\.org\.hibernate\.orm>}{<version.org.hibernate.orm>$ENV{ORM_VERSION}</version.org.hibernate.orm>}' \
+              build/parents/build/pom.xml
+            grep -Fq "<version.org.hibernate.orm>$ORM_VERSION</version.org.hibernate.orm>" build/parents/build/pom.xml
+          else
+            ci/dependency-update/perform-update.sh "$UPDATE_JOB" "$UPDATE_PROPERTY"
+            if [[ "$ALLOW_UNCHANGED" != true ]] && git diff --quiet "$GITHUB_SHA"; then
+              echo "::error::The dependency update did not change Search sources."
+              exit 1
+            fi
+          fi
+          # Compare with the original checkout to capture both committed WIP
+          # changes and any uncommitted POM edits.
+          git diff --binary "$GITHUB_SHA" > "$RUNNER_TEMP/dependency-update/sources.patch"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-update-prepared-${{ matrix.id }}
+          path: ${{ runner.temp }}/dependency-update/
+          if-no-files-found: error
+
+  test:
+    name: Test ${{ matrix.id }} with ${{ matrix.database }}
+    needs: [plan, prepare]
+    # Snapshot runs intentionally skip the transitive build-orm dependency.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.tests) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dependency-update-search
+          path: ${{ runner.temp }}
+      - name: Restore original Search artifacts
+        run: |
+          mkdir -p ~/.m2/repository
+          tar -xf "$RUNNER_TEMP/search.tar" -C ~/.m2/repository
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.orm_head_sha != '' && matrix.orm
+        with:
+          name: dependency-update-orm
+          path: ~/.m2/repository/org/hibernate/orm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dependency-update-prepared-${{ matrix.id }}
+          path: ${{ runner.temp }}/dependency-update
+      - name: Apply prepared dependency update
+        run: |
+          patch="$RUNNER_TEMP/dependency-update/sources.patch"
+          # An image-only update can legitimately leave the sources untouched.
+          if [[ -s "$patch" ]]; then
+            git apply --binary "$patch"
+          fi
+      - name: Run compatibility tests
+        env:
+          UPDATE_JOB: ${{ matrix.id }}
+          EXTRA_MAVEN_ARGS: ${{ matrix.args }}
+          DATABASE: ${{ matrix.database }}
+          ORM_HEAD_SHA: ${{ inputs.orm_head_sha }}
+        run: |
+          read -ra develocity_args <<< "$DEVELOCITY_ARGS"
+          # Refresh published snapshots in normal runs. For PR runs, use the
+          # locally built ORM artifacts restored above without snapshot updates.
+          snapshot_args=(-U)
+          if [[ -n "$ORM_HEAD_SHA" ]]; then
+            snapshot_args=(-nsu)
+          fi
+          test_modules=$(cat "$RUNNER_TEMP/dependency-update/test-modules.txt")
+          read -r -a extra_args <<< "$EXTRA_MAVEN_ARGS"
+          database_args=()
+          test_environment=$(tr -cd '[:alnum:]' <<< "$UPDATE_JOB")
+          if [[ "$DATABASE" == postgresql ]]; then
+            database_args=(-Pci-postgresql)
+            test_environment="$test_environment-postgresql"
+          fi
+          ./mvnw -B clean install "${snapshot_args[@]}" -Pdependency-update -Pdist -Pci-build \
+            "${database_args[@]}" "-Dsurefire.environment=$test_environment" --fail-at-end \
+            "${develocity_args[@]}" "${extra_args[@]}" -pl "$test_modules"
+
+  # GitHub exposes the test matrix's combined result through needs.test.
+  # Keep a stable result job that also fails when an upstream failure skips tests.
+  result:
+    name: Dependency update result
+    needs: [plan, build-search, build-orm, prepare, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify that the selected tests passed
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+        run: test "$TEST_RESULT" = success
