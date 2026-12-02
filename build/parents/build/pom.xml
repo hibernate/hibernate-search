@@ -128,7 +128,7 @@
         <!-- >>> Common -->
         <version.log4j>2.23.1</version.log4j>
         <version.junit>4.13.2</version.junit>
-        <version.junit-jupiter>5.10.3</version.junit-jupiter>
+        <version.junit-jupiter>5.10.5</version.junit-jupiter>
         <version.junit-platform-suite-engine>1.10.0</version.junit-platform-suite-engine>
         <version.org.osgi.core>6.0.0</version.org.osgi.core>
         <!-- Make sure to update Ryuk container version in `ryuk.Dockerfile` whenever updating testcontainers to align it with the lib. -->
@@ -141,7 +141,7 @@
         <version.org.awaitily>4.2.2</version.org.awaitily>
         <version.org.skyscreamer.jsonassert>1.5.1</version.org.skyscreamer.jsonassert>
         <version.io.takari.junit>1.2.7</version.io.takari.junit>
-        <version.com.github.tomakehurst.wiremock>3.0.0-beta-10</version.com.github.tomakehurst.wiremock>
+        <version.com.github.tomakehurst.wiremock>3.0.1</version.com.github.tomakehurst.wiremock>
         <version.org.apache.commons.lang3>3.15.0</version.org.apache.commons.lang3>
         <version.org.apache.commons.math3>3.6.1</version.org.apache.commons.math3>
         <version.org.apache.commons.math3>3.6.1</version.org.apache.commons.math3>
@@ -153,15 +153,15 @@
                   and if so - remove the commons-codec management.
         -->
         <version.org.apache.avro>1.12.1</version.org.apache.avro>
-        <version.org.jboss.weld>5.1.2.Final</version.org.jboss.weld>
+        <version.org.jboss.weld>5.1.7.Final</version.org.jboss.weld>
 
         <!-- >>> JDBC Drivers -->
-        <version.com.h2database>2.3.230</version.com.h2database>
+        <version.com.h2database>2.3.232</version.com.h2database>
         <!-- Sticking to Derby 10.15 for now since later versions require JDK 17+, and we need to test with JDK 11.
              See https://db.apache.org/derby/derby_downloads.html -->
         <version.org.apache.derby>10.15.2.0</version.org.apache.derby>
-        <version.org.postgresql>42.7.3</version.org.postgresql>
-        <version.org.mariadb.jdbc>3.4.1</version.org.mariadb.jdbc>
+        <version.org.postgresql>42.7.15</version.org.postgresql>
+        <version.org.mariadb.jdbc>3.4.5</version.org.mariadb.jdbc>
         <version.mysql.mysql-connector-j>9.0.0</version.mysql.mysql-connector-j>
         <version.com.ibm.db2.jcc>11.5.9.0</version.com.ibm.db2.jcc>
         <version.com.oracle.database.jdbc>23.5.0.24.07</version.com.oracle.database.jdbc>
@@ -174,7 +174,7 @@
         <version.com.ibm.jbatch>2.1.1</version.com.ibm.jbatch>
 
         <!-- >>> Jakarta Batch: JBeret SE dependencies -->
-        <version.org.jboss.marshalling>2.1.4.Final</version.org.jboss.marshalling>
+        <version.org.jboss.marshalling>2.1.7.Final</version.org.jboss.marshalling>
         <version.org.wildfly.security.wildfly-security-manager>1.1.2.Final</version.org.wildfly.security.wildfly-security-manager>
         <version.org.google.guava>33.2.1-jre</version.org.google.guava>
 
@@ -184,7 +184,7 @@
         <!-- Spring Boot 3 Atomikos starter and related libs version: -->
         <version.com.atomikos>6.0.0</version.com.atomikos>
 
-        <version.jsoup>1.18.1</version.jsoup>
+        <version.jsoup>1.18.3</version.jsoup>
 
         <!-- Whether javadoc warnings should fail the build -->
         <failOnJavadocWarning>true</failOnJavadocWarning>
