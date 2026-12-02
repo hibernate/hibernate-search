@@ -1,0 +1,36 @@
+name: ORM compatibility
+
+on:
+  workflow_dispatch:
+    inputs:
+      orm_pr_number:
+        description: 'Hibernate ORM pull request number'
+        type: string
+        required: true
+      orm_head_sha:
+        description: 'Full Hibernate ORM pull request head commit SHA'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    name: ORM compatibility
+    uses: ./.github/workflows/dependency-update-build.yaml
+    with:
+      update_job: orm6_6
+      orm_pr_number: ${{ inputs.orm_pr_number }}
+      orm_head_sha: ${{ inputs.orm_head_sha }}
+
+  result:
+    name: ORM compatibility result
+    needs: compatibility
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both database tests to pass
+        env:
+          COMPATIBILITY_RESULT: ${{ needs.compatibility.result }}
+        run: test "$COMPATIBILITY_RESULT" = success
