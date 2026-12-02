@@ -33,6 +33,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import org.springframework.boot.loader.net.protocol.Handlers;
 import org.springframework.boot.loader.net.protocol.jar.JarUrl;
+import org.springframework.boot.loader.net.protocol.jar.JarUrlClassLoader;
 
 class CodeSourceTest {
 	private static final String PROTOCOL_HANDLER_PACKAGES = "java.protocol.handler.pkgs";
@@ -245,7 +246,8 @@ class CodeSourceTest {
 		try ( JarFile outerJar = new JarFile( outerJarPath.toFile() ) ) {
 			URL innerJarURL =
 					JarUrl.create( outerJarPath.toFile(), outerJar.getJarEntry( innerJarInOuterJarRelativePathString ) );
-			try ( URLClassLoader isolatedClassLoader = createIsolatedClassLoader( innerJarURL ) ) {
+			// Spring Boot's class loader closes the nested JAR it opens when loading the class.
+			try ( JarUrlClassLoader isolatedClassLoader = new JarUrlClassLoader( new URL[] { innerJarURL }, null ) {} ) {
 				Class<?> classInIsolatedClassLoader = isolatedClassLoader.loadClass( SimpleClass.class.getName() );
 				// Check preconditions: this is the situation that we want to test.
 				URL location = classInIsolatedClassLoader.getProtectionDomain().getCodeSource().getLocation();
