@@ -1,0 +1,14 @@
+name: Weekly dependency updates
+
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  snapshots:
+    uses: ./.github/workflows/dependency-update-build.yaml
+    with:
+      run_all: true

@@ -51,6 +51,25 @@ release workflow.
 4. Retain the outgoing series' migration and What's New guides. Check that the
    root POM's `version.org.hibernate.search.previous-stable` points to the
    latest Final of the preceding series. Commit any baseline correction locally.
+5. Review the manual update choices and matrix in
+   [dependency-update-build.yaml](../../../.github/workflows/dependency-update-build.yaml)
+   for the new series. Keep the branch's ORM compatibility job and the Lucene
+   patch-update jobs for the Lucene lines backed by that branch's Maven
+   properties. Remove the Elasticsearch snapshot jobs and any Lucene jobs that
+   track a future minor or major release from both the manual choices and the
+   matrix. For each retained Lucene update, check the configured Maven property
+   for its major and minor version. In the
+   matching `ci/dependency-update/rules-<job>.xml` file, restrict the allowed
+   versions to that major and minor line. For example, Search `8.4` uses
+   `(?!9\.12\.).*` for Lucene `9.12.x` and `(?!10\.4\.).*` for
+   Lucene `10.4.x`. The update script passes these rules to the Maven Versions
+   Plugin when selecting snapshots. Remove
+   [dependency-update-weekly.yaml](../../../.github/workflows/dependency-update-weekly.yaml)
+   from the maintenance branch. Set the branch's ORM selector in
+   [orm-compatibility.yaml](../../../.github/workflows/orm-compatibility.yaml).
+   The workflow accepts dispatches from Hibernate ORM and uses the Search
+   branch's build definition. Retire the series' Search Jenkins dependency-update
+   job once ORM has fully migrated to GitHub Actions dispatches.
 
 ## Prepare main
 
@@ -71,6 +90,9 @@ release workflow.
 - Add the maintenance branch to the reproducibility matrix in
   [.github/workflows/nightly.yml](../../../.github/workflows/nightly.yml) if it is
   missing. Preserve existing matrix entries.
+- Keep the weekly dependency-update workflow and the ORM dispatch entry point on
+  `main`. GitHub uses the default-branch dispatch entry point to make the workflow
+  available for calls targeting maintenance refs.
 - Add a Maven entry for the new branch in
   [.github/dependabot.yml](../../../.github/dependabot.yml). Copy the Maven
   configuration for the series, preserve its groups and exclusions, and set
@@ -87,7 +109,9 @@ release workflow.
 
 - Confirm the tag is the parent of the first new maintenance commit for a fresh
   cut. Review each diff against its verified base, checking the reactor versions,
-  release scheduling settings, nightly matrix entry, and Dependabot target.
+  release scheduling settings, nightly matrix entry, Dependabot target, and the
+  dependency-update choices, Lucene patch ranges, and ORM selector for the new
+  branch.
 - When the build environment supports it, build the HTML documentation in each
   worktree with `./mvnw clean install -pl documentation -am -DskipTests -DskipITs`.
   Check the rendered series labels and verify that the maintenance guides retain
