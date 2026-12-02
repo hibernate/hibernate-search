@@ -276,23 +276,23 @@
         <version.install.plugin>3.1.4</version.install.plugin>
         <version.enforcer.plugin>3.6.3</version.enforcer.plugin>
         <version.project-info.plugin>3.9.0</version.project-info.plugin>
-        <version.japicmp.plugin>0.26.0</version.japicmp.plugin>
+        <version.japicmp.plugin>0.26.5</version.japicmp.plugin>
         <version.deploy.plugin>3.1.4</version.deploy.plugin>
         <version.flatten-maven-plugin>1.7.3</version.flatten-maven-plugin>
         <version.assembly.plugin>3.8.0</version.assembly.plugin>
-        <version.buildhelper.plugin>3.6.1</version.buildhelper.plugin>
+        <version.buildhelper.plugin>3.6.2</version.buildhelper.plugin>
         <version.checkstyle.plugin>3.6.0</version.checkstyle.plugin>
         <version.bundle.plugin>6.0.2</version.bundle.plugin>
         <version.compiler.plugin>3.15.0</version.compiler.plugin>
         <version.dependency.plugin>3.10.0</version.dependency.plugin>
         <!-- Check dependencies for security vulnerabilities -->
         <version.dependency-check.plugin>12.2.2</version.dependency-check.plugin>
-        <version.exec.plugin>3.6.3</version.exec.plugin>
+        <version.exec.plugin>3.6.4</version.exec.plugin>
         <version.forbiddenapis.plugin>3.10</version.forbiddenapis.plugin>
         <!-- Make sure that upgraded Jandex plugin aligns with the Jandex version imported from the ORM platform pom -->
         <version.jandex.plugin>3.5.3</version.jandex.plugin>
         <version.maven.injection.plugin>1.0.2</version.maven.injection.plugin>
-        <version.jar.plugin>3.5.0</version.jar.plugin>
+        <version.jar.plugin>3.5.1</version.jar.plugin>
         <version.javadoc.plugin>3.12.0</version.javadoc.plugin>
         <version.jdeps.plugin>0.5.1</version.jdeps.plugin>
         <version.processor.plugin>5.2</version.processor.plugin>
@@ -300,9 +300,9 @@
         <version.shade.plugin>3.6.2</version.shade.plugin>
         <version.source.plugin>3.4.0</version.source.plugin>
         <!-- Surefire versions are a minefield of bugs: be careful with upgrades -->
-        <version.surefire.plugin>3.5.5</version.surefire.plugin>
+        <version.surefire.plugin>3.5.6</version.surefire.plugin>
         <version.surefire.plugin.java-version.asm>9.10.1</version.surefire.plugin.java-version.asm>
-        <version.jacoco.plugin>0.8.14</version.jacoco.plugin>
+        <version.jacoco.plugin>0.8.16</version.jacoco.plugin>
         <version.com.buschmais.jqassistant.plugin>2.9.1</version.com.buschmais.jqassistant.plugin>
         <version.moditect.plugin>1.3.0.Final</version.moditect.plugin>
         <version.scripting.plugin>3.1.0</version.scripting.plugin>
@@ -310,12 +310,12 @@
             We want to keep patch updates for groovy enabled as those may contain compatibility with a more recent JDK versions.
             e.g. 4.0.13 won't work with JDK 23, while 4.0.26 is working just fine.
          -->
-        <version.org.apache.groovy.groovy-jsr223>5.0.6</version.org.apache.groovy.groovy-jsr223>
+        <version.org.apache.groovy.groovy-jsr223>5.0.8</version.org.apache.groovy.groovy-jsr223>
         <version.com.puppycrawl.tools.checkstyle>13.4.2</version.com.puppycrawl.tools.checkstyle>
         <version.versions.plugin>2.21.0</version.versions.plugin>
         <version.maven-wrapper-plugin>3.3.4</version.maven-wrapper-plugin>
         <version.org.eclipse.m2e.lifecycle-mapping>1.0.0</version.org.eclipse.m2e.lifecycle-mapping>
-        <version.sisu-maven-plugin>1.0.0</version.sisu-maven-plugin>
+        <version.sisu-maven-plugin>1.0.1</version.sisu-maven-plugin>
         <version.gitflow-incremental-builder>4.6.0</version.gitflow-incremental-builder>
         <version.spotless-maven-plugin>3.5.1</version.spotless-maven-plugin>
         <version.maven-antrun-plugin>3.2.0</version.maven-antrun-plugin>
@@ -362,7 +362,7 @@
         <version.org.hibernate.infra.hibernate-asciidoctor-theme>6.1.2.Final</version.org.hibernate.infra.hibernate-asciidoctor-theme>
         <version.org.hibernate.infra.hibernate-asciidoctor-extensions>3.2.0.Final</version.org.hibernate.infra.hibernate-asciidoctor-extensions>
         <version.org.asciidoctor.asciidoctorj>3.0.1</version.org.asciidoctor.asciidoctorj>
-        <version.org.asciidoctor.asciidoctorj-pdf>2.3.23</version.org.asciidoctor.asciidoctorj-pdf>
+        <version.org.asciidoctor.asciidoctorj-pdf>2.3.27</version.org.asciidoctor.asciidoctorj-pdf>
 
         <!--
             Defines what to do with dependency management section of the flattened pom.
