@@ -77,7 +77,7 @@ jobs:
           # can find the base commit.
           fetch-depth: 0
       - name: Set up Java ${{ env.MAVEN_JAVA_VERSION }}
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: ${{ env.MAVEN_JAVA_VERSION }}
           distribution: temurin
@@ -183,7 +183,7 @@ jobs:
       - name: Check that no license header was reintroduced
         run: ./ci/check-no-license-headers.sh
       - name: Set up Java ${{ env.MAVEN_JAVA_VERSION }}
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: ${{ env.MAVEN_JAVA_VERSION }}
           distribution: temurin
@@ -279,7 +279,7 @@ jobs:
           release: ${{ matrix.java-test-version }}
       - name: Set up test JDK ${{ matrix.java-test-version }}
         if: ${{ matrix.java-test-version && matrix.java-test-version != env.MAVEN_JAVA_VERSION && matrix.java-test-from != 'jdk.java.net' }}
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: ${{ matrix.java-test-version }}
           distribution: temurin
@@ -287,7 +287,7 @@ jobs:
         if: ${{ matrix.java-test-version && matrix.java-test-version != env.MAVEN_JAVA_VERSION }}
         run: echo "TEST_JDK_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
       - name: Set up Java ${{ env.MAVEN_JAVA_VERSION }}
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: ${{ env.MAVEN_JAVA_VERSION }}
           distribution: temurin
@@ -468,7 +468,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Java ${{ env.MAVEN_JAVA_VERSION }}
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: ${{ env.MAVEN_JAVA_VERSION }}
           distribution: temurin
