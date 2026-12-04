@@ -11,6 +11,9 @@ registries:
     username: ${{secrets.DOCKERHUB_USERNAME}}
     password: ${{secrets.DOCKERHUB_TOKEN}}
     replaces-base: true
+  ibm-icr:
+    type: docker-registry
+    url: https://icr.io
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -644,6 +647,7 @@ updates:
   - package-ecosystem: "docker"
     registries:
       - dockerhub
+      - ibm-icr
     # For dependabot to find Docker files they all should be in the same directory.
     # Dependabot is picking any files that has `dockerfile` in them.
     #
@@ -662,6 +666,7 @@ updates:
   - package-ecosystem: "docker"
     registries:
       - dockerhub
+      - ibm-icr
     # For dependabot to find Docker files they all should be in the same directory.
     # Dependabot is picking any files that has `dockerfile` in them.
     #
@@ -679,6 +684,7 @@ updates:
   - package-ecosystem: "docker"
     registries:
       - dockerhub
+      - ibm-icr
     # For dependabot to find Docker files they all should be in the same directory.
     # Dependabot is picking any files that has `dockerfile` in them.
     directory: "/build/container/search-backend"
@@ -697,6 +703,7 @@ updates:
   - package-ecosystem: "docker"
     registries:
       - dockerhub
+      - ibm-icr
     directory: "/build/container/search-backend"
     target-branch: "9.0"
     commit-message:
@@ -717,6 +724,7 @@ updates:
   - package-ecosystem: "docker"
     registries:
       - dockerhub
+      - ibm-icr
     directory: "/build/container/search-backend"
     target-branch: "8.4"
     commit-message:
@@ -737,6 +745,7 @@ updates:
   - package-ecosystem: "docker"
     registries:
       - dockerhub
+      - ibm-icr
     directory: "/build/container/search-backend"
     target-branch: "8.2"
     commit-message:
@@ -757,6 +766,7 @@ updates:
   - package-ecosystem: "docker"
     registries:
       - dockerhub
+      - ibm-icr
     directory: "/build/container/search-backend"
     target-branch: "7.2"
     commit-message:
