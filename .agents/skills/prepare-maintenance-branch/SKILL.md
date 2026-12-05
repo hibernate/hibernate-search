@@ -87,8 +87,8 @@ release workflow.
   series, updating it to that series' latest Final, and report the deferred
   series switch. This property controls the migration guide's source series
   and the japicmp comparison.
-- Add the maintenance branch to the reproducibility matrix in
-  [.github/workflows/nightly.yml](../../../.github/workflows/nightly.yml) if it is
+- Add the maintenance branch to the dispatch matrix in
+  [.github/workflows/nightly-dispatch.yml](../../../.github/workflows/nightly-dispatch.yml) if it is
   missing. Preserve existing matrix entries.
 - Keep the weekly dependency-update workflow and the ORM dispatch entry point on
   `main`. GitHub uses the default-branch dispatch entry point to make the workflow
