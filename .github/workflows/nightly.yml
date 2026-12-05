@@ -1,33 +1,24 @@
 # See MAINTAINERS.md for details about all available CI jobs.
 #
 # Nightly CI: runs additional environments that are too expensive for every push/PR,
-# plus a reproducible build check across maintained branches.
+# plus a reproducible build check for the selected branch.
 # Uses the same reusable workflow as ci.yml for the build + test pattern.
 
 name: Nightly
+run-name: Nightly (${{ github.ref_name }})
 
 on:
-  schedule:
-    - cron: '25 5 * * *'
   workflow_dispatch:
 
 permissions: { }
 
 jobs:
   reproducible-build-check:
-    if: github.repository == 'hibernate/hibernate-search' || github.event_name != 'schedule'
-    strategy:
-      fail-fast: false
-      matrix:
-        branch: [ 'main', '8.4', '8.2', '7.2' ]
     uses: hibernate/.github/.github/workflows/reproducible-build-check.yml@main
-    with:
-      branch: ${{ matrix.branch }}
     permissions:
       contents: read
 
   build:
-    if: github.repository == 'hibernate/hibernate-search' || github.event_name != 'schedule'
     uses: ./.github/workflows/build.yml
     permissions:
       contents: read
