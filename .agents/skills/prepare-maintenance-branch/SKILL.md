@@ -17,7 +17,7 @@ release workflow.
 - Fetch the tag and `main` from the canonical Hibernate Search remote. Verify that
   the tagged commit is an ancestor of upstream `main`, the tagged root POM version
   matches the tag, and the upstream root POM has the intended next-series
-  snapshot. If Jenkins left `main` on the outgoing series, confirm the intended
+  snapshot. If the release left `main` on the outgoing series, confirm the intended
   version transition with the maintainer before preparing the main-side changes.
 - Check for the maintenance branch locally and on the canonical remote. If it
   exists, inspect its history and establish whether the request is a continuation
@@ -43,11 +43,7 @@ release workflow.
    The script updates the Maven reactor and creates a commit with
    `git commit -a`. Before running it, verify that the worktree and index
    contain only the intended branch state.
-3. For a Final cut, enable `RELEASE_ON_SCHEDULE`, the `FULLY_AUTOMATIC` parameter,
-   and its validation stage in
-   [ci/release/Jenkinsfile](../../../ci/release/Jenkinsfile). For a prerelease
-   cut, keep scheduled and fully automatic releases disabled. Commit any
-   Jenkinsfile changes locally.
+3. Review branch scheduling in the [shared publishing guide](https://github.com/hibernate/.github/blob/main/PUBLISHING.md).
 4. Retain the outgoing series' migration and What's New guides. Check that the
    root POM's `version.org.hibernate.search.previous-stable` points to the
    latest Final of the preceding series. Commit any baseline correction locally.

@@ -63,26 +63,9 @@ These tests run after merge to primary branches only (not on pull requests).
 
 See [Jenkinsfile](Jenkinsfile) for the job definition.
 
-### Snapshot publishing pipeline
+### Publishing
 
-https://ci.hibernate.org/job/hibernate-search-publish-snapshot/
-
-This job takes care of publishing snapshots for primary branches.
-
-It is triggered automatically on push to each branch, but throttled
-to avoid problems when multiple PRs get merged in short span of time.
-
-See [ci/snapshot-publish/Jenkinsfile](ci/snapshot-publish/Jenkinsfile) for the job definition.
-
-### Release pipeline
-
-https://ci.hibernate.org/job/hibernate-search-release/
-
-This job takes care of releases. It is triggered manually.
-
-See [ci/release/Jenkinsfile](ci/release/Jenkinsfile) for the job definition.
-
-See [Releasing](#releasing) for more information.
+See [Releasing](#releasing) and the [shared publishing guide](https://github.com/hibernate/.github/blob/main/PUBLISHING.md).
 
 ### Dependency update pipeline
 
@@ -190,16 +173,10 @@ Once you trigger the CI job, it automatically pushes artifacts to the
   * Click "Release" next to the version to release.
 * Do *not* update the repository (in particular changelog.md and README.md), 
   the release job does it for you.
-* Trigger the release on CI:
-  * Go to CI, to [the "hibernate-search-release" CI job](https://ci.hibernate.org/job/hibernate-search-release/).
-  * Click the "run" button (the green triangle on top of a clock, to the right) next to the branch you want to release.
-  * **Be careful** when filling the form with the build parameters.
-  * Note that for new branches where the job has never run, the first run will not ask for parameters and thus will fail:
-    that's expected, just run it again.
-* If the release option `RELEASE_PUBLISH_AUTOMATICALLY` was selected as `false`-- release the artifacts on the [Maven Central portal](https://central.sonatype.com/).
-  * Log into Maven Central. The credentials can be found on Bitwarden; ask a teammate if you don't have access.
-  * Click on the profile circle at the top right and pick "View Deployments".
-  * Find your deployment on the left and click "Publish".
+Open [Publish release or snapshot](https://github.com/hibernate/hibernate-search/actions/workflows/publish.yml),
+select the branch, choose **Release**, and enter the version. Select **Dry run** to rehearse the release.
+Follow the link in the run summary for publishing progress. See the [shared publishing guide](https://github.com/hibernate/.github/blob/main/PUBLISHING.md) for scheduling and recovery.
+
 
 ### Announcing the release
 
@@ -239,9 +216,7 @@ In any case:
 
 ### Preparing a maintenance branch
 
-Release the outgoing series from `main` and set the Jenkins
-`DEVELOPMENT_VERSION` to the intended next-series snapshot. For example, release
-`8.4.0.Final` with `DEVELOPMENT_VERSION=9.0.0-SNAPSHOT` to start 9.0 on `main`.
+Release the outgoing series from `main` and verify the next development version before branching.
 
 Use the [prepare-maintenance-branch skill](.agents/skills/prepare-maintenance-branch/SKILL.md)
 to prepare local commits for both branches.
@@ -251,8 +226,7 @@ to prepare local commits for both branches.
   from a clean worktree to set and commit the next snapshot. For an
   `8.4.0.Final` cut, use `8.4.1-SNAPSHOT`. For an `8.4.0` CR, Beta, or Alpha cut,
   use `8.4.0-SNAPSHOT`.
-* Keep both series guides on the maintenance branch. Enable scheduled Jenkins
-  releases for a Final cut and keep them disabled for a prerelease cut.
+* Keep both series guides on the maintenance branch. See the [shared publishing guide](https://github.com/hibernate/.github/blob/main/PUBLISHING.md) before enabling scheduled patch releases.
 * On the updated `main`, reset the migration and What's New guides for the
   incoming series. Update `version.org.hibernate.search.previous-stable` when the
   outgoing series has a Final. Add the maintenance branch to the
@@ -261,4 +235,4 @@ to prepare local commits for both branches.
 
 When publishing the branch, ensure
 [GitHub branch protection](https://github.com/hibernate/hibernate-search/settings/branches/)
-covers it and check that Jenkins discovers the new branch.
+covers it.
