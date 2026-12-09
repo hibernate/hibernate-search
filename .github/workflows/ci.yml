@@ -84,7 +84,7 @@ jobs:
             "runner-property": "RUNNER_OPENSEARCH" },
           { "name": "Windows", "full-build": true, "coverage": false,
             "maven-args": "-Dtest.elasticsearch.skip=true",
-            "runs-on": "windows-latest" },
+            "runner-property": "RUNNER_WINDOWS" },
           { "name": "Eclipse compiler", "full-build": true, "eclipse": true, "coverage": false }
           ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-21')) && ', {"name": "JDK", "java-test-version": 21, "maven-args": "-f integrationtest -Dgib.buildAll=true", "runner-property": "RUNNER_JDK"}' || '' }}
           ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-26')) && ', {"name": "JDK", "java-test-version": 26, "maven-args": "-f integrationtest -Dgib.buildAll=true -Dtest.launcher.args=--enable-preview -Dnet.bytebuddy.experimental=true", "runner-property": "RUNNER_JDK"}' || '' }}
