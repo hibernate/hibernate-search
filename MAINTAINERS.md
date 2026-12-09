@@ -32,7 +32,7 @@ and [.github/workflows/build.yml](.github/workflows/build.yml) for the workflow 
 This workflow executes the build in a default environment, at the very least.
 For primary branches, it may also re-execute the same build in different environments:
 
-* Newer JDKs
+* Newer JDKs (use the `jdk` PR label for all nightly JDKs, or `jdk-<version>` for one)
 * Different database vendors (PostgreSQL, Oracle, ...)
 * Different versions of Elasticsearch/OpenSearch
 
