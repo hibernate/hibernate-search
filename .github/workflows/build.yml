@@ -257,7 +257,8 @@ jobs:
       ${{
         github.repository == 'hibernate/hibernate-search' && github.event.repository.custom_properties[matrix.runner-property]
         || !contains(github.event.repository.custom_properties[matrix.runner-property], 'runs-on') && github.event.repository.custom_properties[matrix.runner-property]
-        || matrix.runs-on || 'ubuntu-latest'
+        || matrix.runner-property == 'RUNNER_WINDOWS' && 'windows-latest'
+        || 'ubuntu-latest'
       }}
     timeout-minutes: ${{ matrix.timeout != '' && matrix.timeout || 60 }}
     permissions:
@@ -268,7 +269,7 @@ jobs:
         include: ${{ fromJson(inputs.matrix-json) }}
     steps:
       - name: Support longpaths on Windows
-        if: ${{ startsWith(matrix.runs-on || '', 'windows') }}
+        if: ${{ runner.os == 'Windows' }}
         run: git config --global core.longpaths true
       - name: Set up RunsOn
         if: ${{ contains(github.event.repository.custom_properties[matrix.runner-property] || '', 'runs-on') && github.repository == 'hibernate/hibernate-search' }}
@@ -361,7 +362,7 @@ jobs:
       - name: Set up Maven
         run: ./mvnw -v
       - name: Docker cleanup
-        if: ${{ !startsWith(matrix.runs-on || '', 'windows') }}
+        if: ${{ runner.os != 'Windows' }}
         run: ./ci/docker-cleanup.sh
       - name: Determine test modules
         run: |
@@ -476,7 +477,7 @@ jobs:
           path: |
             ./**/jacoco.exec
       - name: Docker cleanup
-        if: ${{ !cancelled() && !startsWith(matrix.runs-on || '', 'windows') }}
+        if: ${{ !cancelled() && runner.os != 'Windows' }}
         run: ./ci/docker-cleanup.sh
       - name: Omit produced artifacts from build cache
         if: ${{ !matrix.full-build }}
