@@ -30,11 +30,7 @@ jobs:
           BRANCH: ${{ matrix.branch }}
         run: |
           printf '### Nightly Build for %s\n\n' "$BRANCH" >> "$GITHUB_STEP_SUMMARY"
-          args=()
-          case "$BRANCH" in
-            main|8.4) args+=(-f "max-commit-age-hours=$MAX_HOURS") ;;
-          esac
-          if ! run_url=$(gh workflow run nightly.yml --repo "$REPOSITORY" --ref "$BRANCH" "${args[@]}"); then
+          if ! run_url=$(gh workflow run nightly.yml --repo "$REPOSITORY" --ref "$BRANCH" -f "max-commit-age-hours=$MAX_HOURS"); then
             printf '**Dispatch failed.** See the dispatch job log for details.\n' >> "$GITHUB_STEP_SUMMARY"
             printf '::error title=Nightly dispatch failed::Could not queue Nightly Build for %s.\n' "$BRANCH"
             exit 1
