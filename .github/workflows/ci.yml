@@ -73,7 +73,7 @@ jobs:
       # the 'elasticsearch' or 'opensearch' label, matching the nightly matrix.
       matrix-json: >-
         [
-          { "name": "Elasticsearch / h2", "runner-property": "RUNNER_DB_H2" },
+          { "name": "Elasticsearch / h2", "runner-property": "RUNNER_ELASTICSEARCH" },
           { "name": "JDK", "java-test-version": 17,
             "maven-args": "-f integrationtest -Dgib.buildAll=true",
             "runner-property": "RUNNER_JDK" },
@@ -85,12 +85,12 @@ jobs:
           { "name": "Windows", "full-build": true, "coverage": false,
             "maven-args": "-Dtest.elasticsearch.skip=true",
             "runner-property": "RUNNER_WINDOWS" },
-          { "name": "Eclipse compiler", "full-build": true, "eclipse": true, "coverage": false }
+          { "name": "Eclipse compiler", "runner-property": "RUNNER_ECLIPSE", "full-build": true, "eclipse": true, "coverage": false }
           ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-21')) && ', {"name": "JDK", "java-test-version": 21, "maven-args": "-f integrationtest -Dgib.buildAll=true", "runner-property": "RUNNER_JDK"}' || '' }}
           ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-26')) && ', {"name": "JDK", "java-test-version": 26, "maven-args": "-f integrationtest -Dgib.buildAll=true -Dtest.launcher.args=--enable-preview -Dnet.bytebuddy.experimental=true", "runner-property": "RUNNER_JDK"}' || '' }}
           ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-27')) && ', {"name": "JDK", "java-test-version": 27, "maven-args": "-f integrationtest -Dgib.buildAll=true -Dtest.launcher.args=--enable-preview -Dnet.bytebuddy.experimental=true", "runner-property": "RUNNER_JDK"}' || '' }}
           ${{ github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'jdk') || contains(github.event.pull_request.labels.*.name, 'jdk-28')) && ', {"name": "JDK", "java-test-version": 28, "java-test-from": "jdk.java.net", "maven-args": "-f integrationtest -Dgib.buildAll=true -Dtest.launcher.args=--enable-preview -Dnet.bytebuddy.experimental=true", "runner-property": "RUNNER_JDK"}' || '' }}
-          ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'elasticsearch') && ', { "name": "Elasticsearch", "es-distribution": "elastic", "es-version": "7.10.2" }, { "name": "Elasticsearch", "es-distribution": "elastic", "es-version": "7.17.29" }, { "name": "Elasticsearch", "es-distribution": "elastic", "es-version": "8.19.19" }' || '' }}
-          ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'opensearch') && ', { "name": "OpenSearch", "es-distribution": "opensearch", "es-version": "1.3.20" }, { "name": "OpenSearch", "es-distribution": "opensearch", "es-version": "2.19.4" }, { "name": "Amazon OpenSearch Serverless", "es-distribution": "amazon-opensearch-serverless" }' || '' }}
+          ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'elasticsearch') && ', { "name": "Elasticsearch", "runner-property": "RUNNER_ELASTICSEARCH", "es-distribution": "elastic", "es-version": "7.10.2" }, { "name": "Elasticsearch", "runner-property": "RUNNER_ELASTICSEARCH", "es-distribution": "elastic", "es-version": "7.17.29" }, { "name": "Elasticsearch", "runner-property": "RUNNER_ELASTICSEARCH", "es-distribution": "elastic", "es-version": "8.19.19" }' || '' }}
+          ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'opensearch') && ', { "name": "OpenSearch", "runner-property": "RUNNER_OPENSEARCH", "es-distribution": "opensearch", "es-version": "1.3.20" }, { "name": "OpenSearch", "runner-property": "RUNNER_OPENSEARCH", "es-distribution": "opensearch", "es-version": "2.19.4" }, { "name": "Amazon OpenSearch Serverless", "runner-property": "RUNNER_OPENSEARCH", "es-distribution": "amazon-opensearch-serverless" }' || '' }}
         ]
     secrets: inherit
