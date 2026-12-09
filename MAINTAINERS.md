@@ -46,7 +46,9 @@ https://github.com/hibernate/hibernate-search/actions/workflows/nightly.yml
 This workflow runs additional environments that are too expensive for every push/PR,
 plus a reproducible build check for the selected branch. Run it manually by selecting the
 branch in GitHub Actions. The [Nightly Dispatch workflow](https://github.com/hibernate/hibernate-search/actions/workflows/nightly-dispatch.yml)
-on `main` queues one run per maintained branch.
+on `main` queues one run per maintained branch. On branches with tip-age filtering,
+the test build runs for commits from the past 24 hours, and unconditionally on Saturdays
+and manual dispatch. The shared reproducibility workflow applies its own 14-day cutoff.
 
 See [.github/workflows/nightly.yml](.github/workflows/nightly.yml)
 and [.github/workflows/build.yml](.github/workflows/build.yml) for the workflow definitions.

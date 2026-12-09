@@ -2,7 +2,8 @@ name: Nightly Dispatch
 
 on:
   schedule:
-    - cron: '25 5 * * *'
+    - cron: '25 5 * * 0-5'
+    - cron: '25 5 * * 6'
   workflow_dispatch:
 
 permissions: { }
@@ -25,10 +26,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
+          MAX_HOURS: ${{ github.event.schedule == '25 5 * * 0-5' && 24 || 0 }}
           BRANCH: ${{ matrix.branch }}
         run: |
           printf '### Nightly Build for %s\n\n' "$BRANCH" >> "$GITHUB_STEP_SUMMARY"
-          if ! run_url=$(gh workflow run nightly.yml --repo "$REPOSITORY" --ref "$BRANCH"); then
+          args=()
+          case "$BRANCH" in
+            main|8.4) args+=(-f "max-commit-age-hours=$MAX_HOURS") ;;
+          esac
+          if ! run_url=$(gh workflow run nightly.yml --repo "$REPOSITORY" --ref "$BRANCH" "${args[@]}"); then
             printf '**Dispatch failed.** See the dispatch job log for details.\n' >> "$GITHUB_STEP_SUMMARY"
             printf '::error title=Nightly dispatch failed::Could not queue Nightly Build for %s.\n' "$BRANCH"
             exit 1
