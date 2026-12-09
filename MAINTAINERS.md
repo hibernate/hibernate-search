@@ -64,26 +64,14 @@ The [Jenkinsfile](Jenkinsfile) provides manual environment selection and runs
 tests against real AWS Elasticsearch/OpenSearch Service endpoints using locked
 resources and Jenkins credentials.
 
-### Snapshot publishing pipeline
+### Release and snapshot publishing
 
-https://ci.hibernate.org/job/hibernate-search-publish-snapshot/
-
-This job takes care of publishing snapshots for primary branches.
-
-It is triggered automatically on push to each branch, but throttled
-to avoid problems when multiple PRs get merged in short span of time.
-
-See [ci/snapshot-publish/Jenkinsfile](ci/snapshot-publish/Jenkinsfile) for the job definition.
-
-### Release pipeline
-
-https://ci.hibernate.org/job/hibernate-search-release/
-
-This job takes care of releases. It is triggered manually.
-
-See [ci/release/Jenkinsfile](ci/release/Jenkinsfile) for the job definition.
-
-See [Releasing](#releasing) for more information.
+Run [Publish release or snapshot](https://github.com/hibernate/hibernate-search/actions/workflows/publish.yml)
+on the target branch. Select Release or Snapshot. Dry run is available for releases.
+The shared publisher uses the Search Maven configuration in
+[project-config.yml](https://github.com/hibernate/.github/blob/main/project-config.yml).
+Follow the run summary link to the publishing handler. See the
+[shared publishing guide](https://github.com/hibernate/.github/blob/main/PUBLISHING.md) for scheduling and recovery.
 
 ### Dependency update pipeline
 
@@ -190,23 +178,15 @@ Once you trigger the CI job, it automatically pushes artifacts to the
   * Click "Release" next to the version to release.
 * Do *not* update the repository (in particular changelog.md and README.md), 
   the release job does it for you.
-* Trigger the release on CI:
-  * Go to CI, to [the "hibernate-search-release" CI job](https://ci.hibernate.org/job/hibernate-search-release/).
-  * Click the "run" button (the green triangle on top of a clock, to the right) next to the branch you want to release.
-  * **Be careful** when filling the form with the build parameters.
-  * Note that for new branches where the job has never run, the first run will not ask for parameters and thus will fail:
-    that's expected, just run it again.
-* If the release option `RELEASE_PUBLISH_AUTOMATICALLY` was selected as `false`-- release the artifacts on the [Maven Central portal](https://central.sonatype.com/).
-  * Log into Maven Central. The credentials can be found on Bitwarden; ask a teammate if you don't have access.
-  * Click on the profile circle at the top right and pick "View Deployments".
-  * Find your deployment on the left and click "Publish".
+* Run the publishing workflow on the release branch, select Release and enter the release version.
+  Use dry run to validate preparation before requesting publication.
 
 ### Announcing the release
 
 * Update [hibernate.org](https://github.com/hibernate/hibernate.org):
   * If it is a new major or minor release, add a `_data/projects/search/releases/series.yml` file
     and a `search/releases/<version>/index.adoc` file.
-  * Add a new YAML release file to `_data/projects/search/releases`.
+  * Verify the release metadata created by the shared publisher in `_data/projects/search/releases`.
   * Depending on which series you want to have displayed,
     make sure to adjust the `end-of-life`/`displayed` flag of the `series.yml` file of the old series.
   * Push to the production branch.
