@@ -58,7 +58,8 @@ jobs:
     permissions:
       contents: read
     with:
-      initial-build-runs-on: "runs-on/fleet=linux-standard/env=ibm"
+      initial-build-runner-property: RUNNER_INITIAL
+      checks-runner-property: RUNNER_CHECKS
       run-sonar: true
       # --- Databases ---
       #
@@ -75,15 +76,15 @@ jobs:
       # the 'elasticsearch' or 'opensearch' label, matching the nightly matrix.
       matrix-json: >-
         [
-          { "name": "Elasticsearch / h2" },
+          { "name": "Elasticsearch / h2", "runner-property": "RUNNER_DB_H2" },
           { "name": "JDK", "java-test-version": 17,
             "maven-args": "-f integrationtest -Dgib.buildAll=true",
-            "runs-on": "runs-on/fleet=linux-standard/env=commonhaus" },
-          { "name": "PostgreSQL", "db-profile": "ci-postgresql" },
+            "runner-property": "RUNNER_JDK" },
+          { "name": "PostgreSQL", "db-profile": "ci-postgresql", "runner-property": "RUNNER_DB_POSTGRESQL" },
           { "name": "Oracle", "db-profile": "ci-oracle",
-            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+            "runner-property": "RUNNER_DB_ORACLE" },
           { "name": "OpenSearch", "es-distribution": "opensearch", "es-version": "3.6.0",
-            "runs-on": "runs-on/fleet=linux-standard/env=commonhaus" },
+            "runner-property": "RUNNER_OPENSEARCH" },
           { "name": "Windows", "full-build": true, "coverage": false,
             "maven-args": "-Dtest.elasticsearch.skip=true",
             "runs-on": "windows-latest" },
