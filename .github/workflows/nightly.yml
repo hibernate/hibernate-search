@@ -9,16 +9,46 @@ run-name: Nightly (${{ github.ref_name }})
 
 on:
   workflow_dispatch:
+    inputs:
+      max-commit-age-hours:
+        description: 'Maximum branch tip age in hours (0 always builds)'
+        type: number
+        default: 0
 
 permissions: { }
 
 jobs:
   reproducible-build-check:
     uses: hibernate/.github/.github/workflows/reproducible-build-check.yml@main
+    with:
+      branch: ${{ github.ref_name }}
     permissions:
       contents: read
 
+  activity:
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+    outputs:
+      build: ${{ steps.activity.outputs.build }}
+    steps:
+      - id: activity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX_HOURS: ${{ inputs.max-commit-age-hours }}
+        run: |
+          build=true
+          if [[ "$MAX_HOURS" != 0 ]]; then
+            build=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" |
+              jq --argjson hours "$MAX_HOURS" '.commit.committer.date | fromdateiso8601 >= (now - $hours * 3600)')
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "Build selected for $GITHUB_SHA: $build (maximum age: $MAX_HOURS hours)" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
   build:
+    needs: activity
+    if: needs.activity.outputs.build == 'true'
     uses: ./.github/workflows/build.yml
     permissions:
       contents: read
