@@ -6,6 +6,9 @@ on:
     - cron: '25 5 * * 6'
   workflow_dispatch:
 
+env:
+  NIGHTLY_BRANCHES: '["main", "9.0", "8.4", "8.2", "7.2"]'
+
 permissions: { }
 
 jobs:
@@ -17,7 +20,8 @@ jobs:
     permissions:
       contents: read
     outputs:
-      branches: ${{ steps.select.outputs.branches }}
+      branches: ${{ env.NIGHTLY_BRANCHES }}
+      selected: ${{ steps.select.outputs.selected }}
     steps:
       - id: select
         shell: bash
@@ -27,7 +31,8 @@ jobs:
           CHECK_ACTIVITY: ${{ github.event.schedule == '25 5 * * 0-5' }}
         run: |
           selected=()
-          for branch in main 9.0 8.4 8.2 7.2; do
+          branches=$(jq -r '.[]' <<< "$NIGHTLY_BRANCHES")
+          while IFS= read -r branch; do
             if [[ "$CHECK_ACTIVITY" == true ]]; then
               recent=$(gh api "repos/$REPOSITORY/commits/$branch" |
                 jq -n 'input.commit.committer.date | fromdateiso8601 >= (now - 24 * 3600)')
@@ -37,40 +42,20 @@ jobs:
               fi
             fi
             selected+=("$branch")
-          done
-          branches=$(jq -cn --args '$ARGS.positional' "${selected[@]}")
-          echo "branches=$branches" >> "$GITHUB_OUTPUT"
+          done <<< "$branches"
+          selected_json=$(jq -cn --args '$ARGS.positional' "${selected[@]}")
+          echo "selected=$selected_json" >> "$GITHUB_OUTPUT"
 
   dispatch:
     name: Queue nightly for ${{ matrix.branch }}
     needs: select
-    if: needs.select.outputs.branches != '[]'
     strategy:
       fail-fast: false
       matrix:
         branch: ${{ fromJSON(needs.select.outputs.branches) }}
-    runs-on: ubuntu-slim
-    timeout-minutes: 10
+    uses: ./.github/workflows/nightly-dispatch-branch.yml
     permissions:
       actions: write
-    steps:
-      - name: Dispatch nightly build
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          BRANCH: ${{ matrix.branch }}
-        run: |
-          printf '### Nightly Build for %s\n\n' "$BRANCH" >> "$GITHUB_STEP_SUMMARY"
-          if ! run_url=$(gh workflow run nightly.yml --repo "$REPOSITORY" --ref "$BRANCH"); then
-            printf '**Dispatch failed.** See the dispatch job log for details.\n' >> "$GITHUB_STEP_SUMMARY"
-            printf '::error title=Nightly dispatch failed::Could not queue Nightly Build for %s.\n' "$BRANCH"
-            exit 1
-          fi
-
-          if [[ -n "$run_url" ]]; then
-            printf '**Queued.** [Open build run](%s)\n' "$run_url"
-          else
-            printf '**Queued.** [Open Nightly Build history](%s/%s/actions/workflows/nightly.yml)\n' \
-              "$GITHUB_SERVER_URL" "$REPOSITORY"
-          fi | tee -a "$GITHUB_STEP_SUMMARY"
+    with:
+      branch: ${{ matrix.branch }}
+      selected: ${{ contains(fromJSON(needs.select.outputs.selected), matrix.branch) }}
