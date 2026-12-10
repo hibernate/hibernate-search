@@ -47,9 +47,9 @@ Nightly CI runs the branch's additional database, JDK and Elasticsearch/OpenSear
 compatibility tests and builds the PDF documentation. These jobs use GitHub-hosted
 runners. To run one branch manually, select it in the Nightly workflow in GitHub Actions.
 
-The dispatcher on `main` creates a matrix entry for each branch in `NIGHTLY_BRANCHES`.
-Sunday through Friday, each entry queues its branch's nightly workflow only if the tip
-commit's committer date is within the past 24 hours. Saturday and manual dispatches
+The dispatcher on `main` selects branches from `NIGHTLY_BRANCHES` before creating
+the dispatch matrix. Sunday through Friday, it selects branches whose tip commit's
+committer date is within the past 24 hours. Saturday and manual dispatches
 queue every listed branch. Within each nightly, the reproducibility check applies
 its own 14-day activity window.
 
