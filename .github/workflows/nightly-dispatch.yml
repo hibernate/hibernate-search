@@ -13,69 +13,46 @@ env:
 permissions: {}
 
 jobs:
-  select:
-    name: Select nightly branches
+  dispatch:
+    name: Queue nightly builds
     if: github.repository == 'hibernate/hibernate-search' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
       contents: read
-    outputs:
-      branches: ${{ steps.select.outputs.branches }}
+      actions: write
     steps:
-      - id: select
+      - name: Dispatch nightly builds
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           CHECK_ACTIVITY: ${{ github.event.schedule == '25 5 * * 0-5' }}
         run: |
-          selected=()
-          read -ra configured_branches <<< "$NIGHTLY_BRANCHES"
-          for branch in "${configured_branches[@]}"; do
+          status=0
+          read -ra branches <<< "$NIGHTLY_BRANCHES"
+          for branch in "${branches[@]}"; do
             if [[ "$CHECK_ACTIVITY" == true ]]; then
-              recent=$(gh api "repos/$REPOSITORY/commits/$branch" |
-                jq -n 'input.commit.committer.date | fromdateiso8601 >= (now - 24 * 3600)')
+              if ! recent=$(gh api "repos/$REPOSITORY/commits/$branch" |
+                jq -n 'input.commit.committer.date | fromdateiso8601 >= (now - 24 * 3600)'); then
+                echo "::error::Could not check activity for $branch"
+                echo "- $branch: activity lookup failed" >> "$GITHUB_STEP_SUMMARY"
+                status=1
+                continue
+              fi
               if [[ "$recent" == false ]]; then
-                echo "Skipped $branch (no commits in the last 24 hours)." >> "$GITHUB_STEP_SUMMARY"
+                echo "- $branch: skipped (no commits in the last 24 hours)" >> "$GITHUB_STEP_SUMMARY"
                 continue
               fi
             fi
-            selected+=("$branch")
+
+            if run_url=$(gh workflow run nightly.yml --repo "$REPOSITORY" --ref "$branch"); then
+              history="$GITHUB_SERVER_URL/$REPOSITORY/actions/workflows/nightly.yml?query=branch%3A$branch"
+              echo "- $branch: [queued](${run_url:-$history})" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::Could not queue nightly.yml for $branch"
+              echo "- $branch: dispatch failed" >> "$GITHUB_STEP_SUMMARY"
+              status=1
+            fi
           done
-          branches=$(jq -cn --args '$ARGS.positional' "${selected[@]}")
-          echo "branches=$branches" >> "$GITHUB_OUTPUT"
-
-  dispatch:
-    name: Queue nightly for ${{ matrix.branch }}
-    needs: select
-    if: needs.select.outputs.branches != '[]'
-    strategy:
-      fail-fast: false
-      matrix:
-        branch: ${{ fromJSON(needs.select.outputs.branches) }}
-    runs-on: ubuntu-slim
-    timeout-minutes: 10
-    permissions:
-      actions: write
-    steps:
-      - name: Dispatch nightly build
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          BRANCH: ${{ matrix.branch }}
-        run: |
-          printf '### Nightly Build for %s\n\n' "$BRANCH" >> "$GITHUB_STEP_SUMMARY"
-          if ! run_url=$(gh workflow run nightly.yml --repo "$REPOSITORY" --ref "$BRANCH"); then
-            printf '**Dispatch failed.** See the dispatch job log for details.\n' >> "$GITHUB_STEP_SUMMARY"
-            printf '::error title=Nightly dispatch failed::Could not queue Nightly Build for %s.\n' "$BRANCH"
-            exit 1
-          fi
-
-          if [[ -n "$run_url" ]]; then
-            printf '**Queued.** [Open build run](%s)\n' "$run_url"
-          else
-            printf '**Queued.** [Open Nightly Build history](%s/%s/actions/workflows/nightly.yml)\n' \
-              "$GITHUB_SERVER_URL" "$REPOSITORY"
-          fi | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$status"
