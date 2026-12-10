@@ -172,15 +172,9 @@ If you **added a new Maven module** that should be included in the distribution,
 Once you trigger the CI job, it automatically pushes artifacts to the
 [Maven Central](https://central.sonatype.com/) and the documentation to [docs.hibernate.org](https://docs.hibernate.org/search/).
 
-* Transfer the released issues in JIRA to the "Closed state":
-  * Go to [the list of releases](https://hibernate.atlassian.net/projects/HSEARCH?selectedItem=com.atlassian.jira.jira-projects-plugin%3Arelease-page)
-  * Select the version to release.
-  * Click the link "View in Issue Navigator" on the top right corner of the list.
-  * Click the button with three dots on the top right corner of the screen and click "Bulk update all XX issues".
-  * Use the "Transition" action to transition your issues from "Resolved" to "Closed".
-* Release the version on JIRA:
-  * Go to [the list of releases](https://hibernate.atlassian.net/projects/HSEARCH?selectedItem=com.atlassian.jira.jira-projects-plugin%3Arelease-page)
-  * Click "Release" next to the version to release.
+* Review the issues assigned to the release. After Maven Central promotion, the
+  [Jira release automation](https://github.com/hibernate/.github/blob/main/PUBLISHING.md#jira-release-automation)
+  marks the version released, closes resolved issues and moves outstanding issues to the next version.
 * Do *not* update the repository (in particular changelog.md and README.md), 
   the release job does it for you.
 Open [Publish release or snapshot](https://github.com/hibernate/hibernate-search/actions/workflows/publish.yml),
