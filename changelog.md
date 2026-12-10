@@ -1,5 +1,20 @@
 # Hibernate Search Changelog
 
+## 8.4.2.Final (2026-12-10)
+
+[Full changelog](https://hibernate.atlassian.net/projects/HSEARCH/versions/40538)
+
+
+### Improvement
+* [HSEARCH-5733](https://hibernate.atlassian.net/browse/HSEARCH-5733) - Update to Checker Framework 3.54.1
+* [HSEARCH-5732](https://hibernate.atlassian.net/browse/HSEARCH-5732) - Update to Jackson 2.21.9
+* [HSEARCH-5731](https://hibernate.atlassian.net/browse/HSEARCH-5731) - Update Elasticsearch client (elasticsearch-rest5-client) to 9.4.10
+* [HSEARCH-5730](https://hibernate.atlassian.net/browse/HSEARCH-5730) - Update Elasticsearch client (elasticsearch-rest-client) to 9.4.10
+* [HSEARCH-5709](https://hibernate.atlassian.net/browse/HSEARCH-5709) - Update Apache HTTP Client components to 5.6.5
+* [HSEARCH-5697](https://hibernate.atlassian.net/browse/HSEARCH-5697) - Update Apache HTTP Core client components to 5.4.4
+* [HSEARCH-5684](https://hibernate.atlassian.net/browse/HSEARCH-5684) - Update to Avro 1.12.2
+* [HSEARCH-5675](https://hibernate.atlassian.net/browse/HSEARCH-5675) - Update to commons-codec to 1.22.1
+
 ## 8.4.1.Final (2026-11-02)
 
 [Full changelog](https://hibernate.atlassian.net/projects/HSEARCH/versions/39375)
