@@ -43,16 +43,25 @@ for information about how to execute similar builds from the commandline.
 
 https://github.com/hibernate/hibernate-search/actions/workflows/nightly.yml
 
-This workflow runs additional environments that are too expensive for every push/PR,
-plus a reproducible build check for the selected branch. Run it manually by selecting the
-branch in GitHub Actions. The [Nightly Dispatch workflow](https://github.com/hibernate/hibernate-search/actions/workflows/nightly-dispatch.yml)
-on `main` checks each maintained branch's tip Sunday through Friday and queues its nightly
-workflow only if the committer date is within the past 24 hours. Saturday and manual
-dispatches bypass the age check. Within a queued nightly, the shared reproducibility
-workflow applies its own 14-day cutoff.
+Nightly CI runs the branch's additional database, JDK and Elasticsearch/OpenSearch
+compatibility tests and builds the PDF documentation. These jobs use GitHub-hosted
+runners. To run one branch manually, select it in the Nightly workflow in GitHub Actions.
+
+The dispatcher on `main` creates a matrix entry for each branch in `NIGHTLY_BRANCHES`.
+Sunday through Friday, each entry queues its branch's nightly workflow only if the tip
+commit's committer date is within the past 24 hours. Saturday and manual dispatches
+queue every listed branch. Within each nightly, the reproducibility check applies
+its own 14-day activity window.
 
 See [.github/workflows/nightly.yml](.github/workflows/nightly.yml)
-and [.github/workflows/build.yml](.github/workflows/build.yml) for the workflow definitions.
+and [.github/workflows/build.yml](.github/workflows/build.yml) for the branch's test matrix and build jobs.
+
+#### Onboarding a branch to nightly CI
+
+1. On the target branch, make sure `.github/workflows/nightly.yml` accepts manual
+   dispatch and its matrix covers the versions that branch supports.
+2. Once the branch is ready, add its name to `NIGHTLY_BRANCHES` at the top of the
+   [nightly dispatcher on main](https://github.com/hibernate/hibernate-search/blob/main/.github/workflows/nightly-dispatch.yml).
 
 ### Jenkins during the transition
 
