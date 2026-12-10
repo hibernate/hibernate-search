@@ -58,10 +58,8 @@ and [.github/workflows/build.yml](.github/workflows/build.yml) for the branch's 
 
 #### Onboarding a branch to nightly CI
 
-1. On the target branch, make sure `.github/workflows/nightly.yml` accepts manual
-   dispatch and its matrix covers the versions that branch supports.
-2. Once the branch is ready, add its name to `NIGHTLY_BRANCHES` at the top of the
-   [nightly dispatcher on main](https://github.com/hibernate/hibernate-search/blob/main/.github/workflows/nightly-dispatch.yml).
+* On `main`, add the branch name to `env.NIGHTLY_BRANCHES` at the top of
+  `.github/workflows/nightly-dispatch.yml` once its nightly matrix is ready.
 
 ### AWS Elasticsearch/OpenSearch Service tests
 
