@@ -24,7 +24,7 @@
         <version.bom.org.elasticsearch.client>9.6.0</version.bom.org.elasticsearch.client>
         <version.bom.org.elasticsearch.java.client>9.6.0</version.bom.org.elasticsearch.java.client>
         <version.bom.org.opensearch.client>3.10.1</version.bom.org.opensearch.client>
-        <version.bom.software.amazon.awssdk>2.59.8</version.bom.software.amazon.awssdk>
+        <version.bom.software.amazon.awssdk>2.60.1</version.bom.software.amazon.awssdk>
         <version.bom.io.smallrye>3.6.1</version.bom.io.smallrye>
         <version.bom.org.jboss.logging.processor>3.0.4.Final</version.bom.org.jboss.logging.processor>
         <version.bom.org.jboss.logging>3.6.3.Final</version.bom.org.jboss.logging>
@@ -39,8 +39,8 @@
         <version.bom.jakarta.xml.bind>4.0.5</version.bom.jakarta.xml.bind>
         <version.bom.org.jberet>3.1.0.Final</version.bom.org.jberet>
         <version.bom.com.fasterxml.jackson>2.23.0</version.bom.com.fasterxml.jackson>
-        <version.bom.org.apache.httpcomponents.client5>5.6.5</version.bom.org.apache.httpcomponents.client5>
-        <version.bom.org.apache.httpcomponents.core5>5.5</version.bom.org.apache.httpcomponents.core5>
+        <version.bom.org.apache.httpcomponents.client5>5.6.6</version.bom.org.apache.httpcomponents.client5>
+        <version.bom.org.apache.httpcomponents.core5>5.5.1</version.bom.org.apache.httpcomponents.core5>
         <version.bom.org.apache.httpcomponents.httpclient>4.5.14</version.bom.org.apache.httpcomponents.httpclient>
         <version.bom.org.apache.httpcomponents.httpcore>4.4.16</version.bom.org.apache.httpcomponents.httpcore>
         <version.bom.org.apache.httpcomponents.httpasyncclient>4.1.5</version.bom.org.apache.httpcomponents.httpasyncclient>
