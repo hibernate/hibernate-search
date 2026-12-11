@@ -18,6 +18,8 @@ permissions: { }
 jobs:
   reproducible-build-check:
     uses: hibernate/.github/.github/workflows/reproducible-build-check.yml@main
+    with:
+      branch: ${{ github.ref_name }}
     permissions:
       contents: read
 
@@ -67,7 +69,6 @@ jobs:
           { "name": "CockroachDB-2", "timeout": 90,
             "maven-args": "-Pci-cockroachdb -pl :hibernate-search-integrationtest-mapper-orm-outbox-polling,:hibernate-search-integrationtest-mapper-orm-realbackend,:hibernate-search-integrationtest-mapper-orm-envers,:hibernate-search-integrationtest-mapper-orm-cdi,:hibernate-search-integrationtest-showcase-library,:hibernate-search-integrationtest-spring-repackaged-application,:hibernate-search-integrationtest-spring-repackaged-model" },
           { "name": "JDK", "java-test-version": 17, "maven-args": "-f integrationtest -Dgib.buildAll=true" },
-          { "name": "JDK", "java-test-version": 23, "maven-args": "-f integrationtest -Dgib.buildAll=true -Dtest.launcher.args=--enable-preview" },
           { "name": "JDK", "java-test-version": 25, "maven-args": "-f integrationtest -Dgib.buildAll=true -Dtest.launcher.args=--enable-preview -Dnet.bytebuddy.experimental=true" },
           { "name": "Elasticsearch", "es-distribution": "elastic", "es-version": "7.10.1" },
           { "name": "Elasticsearch", "es-distribution": "elastic", "es-version": "7.17.23" },
