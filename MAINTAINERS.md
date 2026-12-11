@@ -72,26 +72,14 @@ The [Jenkinsfile](Jenkinsfile) provides manual environment selection and runs
 tests against real AWS Elasticsearch/OpenSearch Service endpoints using locked
 resources and Jenkins credentials.
 
-### Snapshot publishing pipeline
+### Release and snapshot publishing
 
-https://ci.hibernate.org/job/hibernate-search-publish-snapshot/
-
-This job takes care of publishing snapshots for primary branches.
-
-It is triggered automatically on push to each branch, but throttled
-to avoid problems when multiple PRs get merged in short span of time.
-
-See [ci/snapshot-publish/Jenkinsfile](ci/snapshot-publish/Jenkinsfile) for the job definition.
-
-### Release pipeline
-
-https://ci.hibernate.org/job/hibernate-search-release/
-
-This job takes care of releases. It is triggered manually.
-
-See [ci/release/Jenkinsfile](ci/release/Jenkinsfile) for the job definition.
-
-See [Releasing](#releasing) for more information.
+Run [Publish release or snapshot](https://github.com/hibernate/hibernate-search/actions/workflows/publish.yml)
+on the target branch. Select Release or Snapshot. Dry run is available for releases.
+The shared publisher uses the Search Maven configuration in
+[project-config.yml](https://github.com/hibernate/.github/blob/main/project-config.yml).
+Follow the run summary link to the publishing handler. See the
+[shared publishing guide](https://github.com/hibernate/.github/blob/main/PUBLISHING.md) for scheduling and recovery.
 
 ### Dependency update pipeline
 
@@ -187,40 +175,20 @@ If you **added a new Maven module** that should be included in the distribution,
 Once you trigger the CI job, it automatically pushes artifacts to the
 [Maven Central](https://central.sonatype.com/) and the documentation to [docs.hibernate.org](https://docs.hibernate.org/search/).
 
-* Transfer the released issues in JIRA to the "Closed state":
-  * Go to [the list of releases](https://hibernate.atlassian.net/projects/HSEARCH?selectedItem=com.atlassian.jira.jira-projects-plugin%3Arelease-page)
-  * Select the version to release.
-  * Click the link "View in Issue Navigator" on the top right corner of the list.
-  * Click the button with three dots on the top right corner of the screen and click "Bulk update all XX issues".
-  * Use the "Transition" action to transition your issues from "Resolved" to "Closed".
-* Release the version on JIRA:
-  * Go to [the list of releases](https://hibernate.atlassian.net/projects/HSEARCH?selectedItem=com.atlassian.jira.jira-projects-plugin%3Arelease-page)
-  * Click "Release" next to the version to release.
+* Review the issues assigned to the release. After Maven Central promotion, the
+  [Jira release automation](https://github.com/hibernate/.github/blob/main/PUBLISHING.md#jira-release-automation)
+  marks the version released, closes resolved issues and moves outstanding issues to the next version.
 * Do *not* update the repository (in particular changelog.txt and README.md), 
   the release job does it for you.
-* Trigger the release on CI:
-  * Go to CI, to [the "hibernate-search-release" CI job](https://ci.hibernate.org/job/hibernate-search-release/).
-  * Click the "run" button (the green triangle on top of a clock, to the right) next to the branch you want to release.
-  * **Be careful** when filling the form with the build parameters.
-  * Note that for new branches where the job has never run, the first run will not ask for parameters and thus will fail:
-    that's expected, just run it again.
-* Release the artifacts on the [OSSRH repository manager](https://oss.sonatype.org/#stagingRepositories).
-  * Log into Nexus. The credentials can be found on Bitwarden; ask a teammate if you don't have access.
-  * Click "staging repositories" to the left.
-  * Examine your staging repository: check that all expected artifacts are there.
-  * If necessary (that's very rare), test the release in the staging repository.
-    You can drop the staging repo if there is a problem,
-    but you'll need to revert the commits pushed during the release.
-  * If everything is ok, select the staging repository and click the "Release" button.
-    * For Search 5.x and below, you will also need to "Close" the repository before you can release it.
-      A manual refresh may be necessary after closing.
+* Run the publishing workflow on the release branch, select Release and enter the release version.
+  Use dry run to validate preparation before requesting publication.
 
 ### Announcing the release
 
 * Update [hibernate.org](https://github.com/hibernate/hibernate.org):
   * If it is a new major or minor release, add a `_data/projects/search/releases/series.yml` file
     and a `search/releases/<version>/index.adoc` file.
-  * Add a new YAML release file to `_data/projects/search/releases`.
+  * Verify the release metadata created by the shared publisher in `_data/projects/search/releases`.
   * Depending on which series you want to have displayed,
     make sure to adjust the `end-of-life`/`displayed` flag of the `series.yml` file of the old series.
   * Push to the production branch.
