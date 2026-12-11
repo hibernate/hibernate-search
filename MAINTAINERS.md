@@ -32,7 +32,7 @@ and [.github/workflows/build.yml](.github/workflows/build.yml) for the workflow 
 This workflow executes the build in a default environment, at the very least.
 For primary branches, it may also re-execute the same build in different environments:
 
-* Newer JDKs
+* Newer JDKs (use the `jdk` PR label for all nightly JDKs, or `jdk-<version>` for one)
 * Different database vendors (PostgreSQL, Oracle, ...)
 * Different versions of Elasticsearch/OpenSearch
 
@@ -43,13 +43,23 @@ for information about how to execute similar builds from the commandline.
 
 https://github.com/hibernate/hibernate-search/actions/workflows/nightly.yml
 
-This workflow runs additional environments that are too expensive for every push/PR,
-plus a reproducible build check for the selected branch. Run it manually by selecting the
-branch in GitHub Actions. The [Nightly Dispatch workflow](https://github.com/hibernate/hibernate-search/actions/workflows/nightly-dispatch.yml)
-on `main` queues one run per maintained branch.
+Nightly CI runs the branch's additional database, JDK and Elasticsearch/OpenSearch
+compatibility tests and builds the PDF documentation. These jobs use GitHub-hosted
+runners. To run one branch manually, select it in the Nightly workflow in GitHub Actions.
+
+A single dispatcher job on `main` loops over `NIGHTLY_BRANCHES` and records the outcome
+for each branch in its summary. Sunday through Friday, it queues branches whose tip commit's
+committer date is within the past 24 hours. Saturday and manual dispatches
+queue every listed branch. Within each nightly, the reproducibility check applies
+its own 14-day activity window.
 
 See [.github/workflows/nightly.yml](.github/workflows/nightly.yml)
-and [.github/workflows/build.yml](.github/workflows/build.yml) for the workflow definitions.
+and [.github/workflows/build.yml](.github/workflows/build.yml) for the branch's test matrix and build jobs.
+
+#### Onboarding a branch to nightly CI
+
+* On `main`, add the branch name to `env.NIGHTLY_BRANCHES` at the top of
+  `.github/workflows/nightly-dispatch.yml` once its nightly matrix is ready.
 
 ### Jenkins during the transition
 
