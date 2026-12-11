@@ -778,7 +778,7 @@ but using the Elasticsearch extension so that Elasticsearch-specific options are
 <2> Add a request transformer to the query.
 <3> Add content to the request body,
 so that Elasticsearch will return more data in the response.
-Here we're asking Elasticsearch to apply a link:{elasticsearchDocUrl}/search-suggesters.html[suggester].
+Here we're asking Elasticsearch to apply a link:{elasticsearchDocUrl}/reference/elasticsearch/rest-apis/search-suggesters[suggester].
 <4> Retrieve the result as usual.
 Since we used the Elasticsearch extension when building the query,
 the result is an `ElasticsearchSearchResult` instead of the usual `SearchResult`.

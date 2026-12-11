@@ -207,7 +207,7 @@ include::{sourcedir}/org/hibernate/search/documentation/search/aggregation/Aggre
 [WARNING]
 ====
 When ordering entries by ascending count in a `terms` aggregation,
-link:{elasticsearchDocUrl}/search-aggregations-bucket-terms-aggregation.html#search-aggregations-bucket-terms-aggregation-order[hit counts are approximate].
+link:{elasticsearchDocUrl}/reference/aggregations/search-aggregations-bucket-terms-aggregation#search-aggregations-bucket-terms-aggregation-order[hit counts are approximate].
 ====
 
 [[search-dsl-aggregation-terms-value]]

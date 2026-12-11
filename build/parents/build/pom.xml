@@ -59,9 +59,8 @@
         <version.org.apache.httpcomponents.httpclient>4.5.14</version.org.apache.httpcomponents.httpclient>
         <version.org.apache.httpcomponents.httpcore>4.4.16</version.org.apache.httpcomponents.httpcore>
         <version.org.apache.httpcomponents.httpasyncclient>4.1.5</version.org.apache.httpcomponents.httpasyncclient>
-        <!-- The main compatible version of Elasticsearch, advertised by default. Used in documentation links. -->
-        <version.org.elasticsearch.compatible.main>${version.org.elasticsearch.latest}</version.org.elasticsearch.compatible.main>
-        <documentation.org.elasticsearch.url>https://www.elastic.co/guide/en/elasticsearch/reference/${parsed-version.org.elasticsearch.compatible.main.majorVersion}.${parsed-version.org.elasticsearch.compatible.main.minorVersion}</documentation.org.elasticsearch.url>
+        <!-- Base URL for links to Elastic documentation. -->
+        <documentation.org.elasticsearch.url>https://www.elastic.co/docs</documentation.org.elasticsearch.url>
 
         <!-- The versions of Elasticsearch advertised as compatible with Hibernate Search -->
         <!-- Make sure to only mention tested versions here -->
@@ -1407,16 +1406,6 @@
                         <configuration>
                             <propertyPrefix>parsed-version.org.apache.lucene</propertyPrefix>
                             <versionString>${version.org.apache.lucene}</versionString>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>parse-elasticsearch-main-compatible-version</id>
-                        <goals>
-                            <goal>parse-version</goal>
-                        </goals>
-                        <configuration>
-                            <propertyPrefix>parsed-version.org.elasticsearch.compatible.main</propertyPrefix>
-                            <versionString>${version.org.elasticsearch.compatible.main}</versionString>
                         </configuration>
                     </execution>
                     <execution>

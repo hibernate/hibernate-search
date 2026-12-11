@@ -237,7 +237,7 @@ See for example <<search-dsl-predicate-extensions-elasticsearch-from-json,JSON-d
 or <<search-dsl-aggregation-extensions-elasticsearch-from-json,JSON-defined aggregations>>,
 or <<search-dsl-query-elasticsearch-json,leveraging advanced features with JSON manipulation>>.
 * Horizontal scalability of the indexes: you can size the Elasticsearch cluster according to your needs.
-See link:{elasticsearchDocUrl}/scalability.html["Scalability and resilience" in the Elasticsearch documentation].
+See link:{elasticsearchDocUrl}/deploy-manage/production-guidance/elasticsearch-in-production-environments["Scalability and resilience" in the Elasticsearch documentation].
 * Horizontal scalability of the application: you can have as many instances of the application as you need
 (though high concurrency increases the likeliness of some problems with this architecture, see "Cons" below).
 
@@ -252,7 +252,7 @@ Depending on the amount of data to load,
 this may increase the application's latency and/or decrease its throughput.
 * <<backend-elasticsearch-io-refresh,Delayed visibility>> (~1 second) of index updates (near-real-time).
 While changes can be made visible as soon as possible after the database changes,
-Elasticsearch is link:{elasticsearchDocUrl}/getting-started-concepts.html#_near_realtime_nrt[near-real-time] by nature,
+Elasticsearch is link:{elasticsearchDocUrl}/manage-data/data-store/near-real-time-search[near-real-time] by nature,
 and won't perform very well if you need changes to be visible immediately after the database changes.
 
 [[architecture-examples-no-coordination-elasticsearch-getting-started]]
@@ -336,14 +336,14 @@ or <<search-dsl-query-elasticsearch-json,leveraging advanced features with JSON 
 application threads <<coordination-outbox-polling-indexing-background,only need to append events to the queue>>,
 they don't perform reindexing themselves.
 * Horizontal scalability of the indexes: you can size the Elasticsearch cluster according to your needs.
-See link:{elasticsearchDocUrl}/scalability.html["Scalability and resilience" in the Elasticsearch documentation].
+See link:{elasticsearchDocUrl}/deploy-manage/production-guidance/elasticsearch-in-production-environments["Scalability and resilience" in the Elasticsearch documentation].
 * Horizontal scalability of the application: you can have as many instances of the application as you need.
 
 Cons:
 
 * Need to manage an additional service: the Elasticsearch cluster.
 * Delayed visibility (~1 second or more, depending on load and hardware) of index updates.
-First because Elasticsearch is link:{elasticsearchDocUrl}/getting-started-concepts.html#_near_realtime_nrt[near-real-time] by nature,
+First because Elasticsearch is link:{elasticsearchDocUrl}/manage-data/data-store/near-real-time-search[near-real-time] by nature,
 but also because <<coordination-outbox-polling-indexing-visibility,the event queue introduces additional delays>>.
 * Impact on the database schema: <<coordination-outbox-polling-schema,additional tables must be created in the database>>
 to hold the data necessary for coordination.

@@ -747,7 +747,7 @@ By default, `matchingAll` will not accept more than 1024 terms.
 It is possible to raise this limit through backend-specific configuration:
 
 * For the Lucene backend, run this code when starting up your application: `org.apache.lucene.search.BooleanQuery.maxClauseCount = <your limit>;`
-* For the Elasticsearch backend, see link:{elasticsearchDocUrl}/search-settings.html[the global setting `indices.query.bool.max_clause_count` in the Elasticsearch documentation].
+* For the Elasticsearch backend, see link:{elasticsearchDocUrl}/reference/elasticsearch/configuration-reference/search-settings[the global setting `indices.query.bool.max_clause_count` in the Elasticsearch documentation].
 
 However, keep in mind the limit is there for a reason: attempts to match very large numbers of terms will perform poorly and could lead to crashes.
 ====
@@ -1697,7 +1697,7 @@ With the <<backend-lucene,Lucene backend>> `k` is the number that will limit the
 matched by a <<search-dsl-predicate-knn,`knn` predicate>>.
 When using the <<backend-elasticsearch-compatibility-elasticsearch,Elastic>> distribution of the <<backend-elasticsearch,Elasticsearch backend>>
 `k` will be treated as both `k` and `num_candidates`.
-See the Elasticsearch link:{elasticsearchDocUrl}/knn-search.html#tune-approximate-knn-for-speed-accuracy[documentation] for more details.
+See the Elasticsearch link:{elasticsearchDocUrl}/solutions/search/vector/knn/optimize-performance-accuracy#tune-approximate-knn-for-speed-accuracy[documentation] for more details.
 While when an <<backend-elasticsearch-compatibility-opensearch,OpenSearch>> distribution is used,
 `k` will be mapped to `k` attribute of `knn` query. Note that in this case you may get more than `k` results,
 when the index is configured to have more than one shard.
@@ -1724,7 +1724,7 @@ It allows building more advanced query strings and has more configuration option
 
 We will not go much into details of a query syntax in this guide
 To familiarize yourself with it, please refer to your backend
-(link:{elasticsearchDocUrl}/query-dsl-query-string-query.html#query-string-syntax[Elasticsearch]/link:{openSearchDocUrl}/query-dsl/full-text/query-string/[OpenSearch]/link:{luceneQueryparserJavadocUrl}org/apache/lucene/queryparser/classic/package-summary.html#package.description/[Lucene])
+(link:{elasticsearchDocUrl}/reference/query-languages/query-dsl/query-dsl-query-string-query#query-string-syntax[Elasticsearch]/link:{openSearchDocUrl}/query-dsl/full-text/query-string/[OpenSearch]/link:{luceneQueryparserJavadocUrl}org/apache/lucene/queryparser/classic/package-summary.html#package.description/[Lucene])
 guides.
 
 .Matching a query string
@@ -1855,7 +1855,7 @@ To achieve a constant score for results, see <<search-dsl-predicate-query-string
 
 We will not go into details about different rewrite methods in this guide.
 To learn more about them, please refer to your backend's guide
-(link:{elasticsearchDocUrl}/query-dsl-multi-term-rewrite.html[Elasticsearch]/link:{openSearchDocUrl}/query-dsl/full-text/query-string/[OpenSearch]/link:{luceneJavadocUrl}org/apache/lucene/search/MultiTermQuery.html[Lucene]).
+(link:{elasticsearchDocUrl}/reference/query-languages/query-dsl/query-dsl-multi-term-rewrite[Elasticsearch]/link:{openSearchDocUrl}/query-dsl/full-text/query-string/[OpenSearch]/link:{luceneJavadocUrl}org/apache/lucene/search/MultiTermQuery.html[Lucene]).
 
 .Matching a query string: rewrite method
 ====
