@@ -15,6 +15,8 @@ permissions: { }
 jobs:
   reproducible-build-check:
     uses: hibernate/.github/.github/workflows/reproducible-build-check.yml@main
+    with:
+      branch: ${{ github.ref_name }}
     permissions:
       contents: read
 
@@ -65,8 +67,6 @@ jobs:
             "maven-args": "-Pci-cockroachdb -pl :hibernate-search-integrationtest-mapper-orm-outbox-polling,:hibernate-search-integrationtest-mapper-orm-realbackend,:hibernate-search-integrationtest-mapper-orm-realbackend-lucene-next,:hibernate-search-integrationtest-mapper-orm-envers,:hibernate-search-integrationtest-mapper-orm-cdi,:hibernate-search-integrationtest-showcase-library,:hibernate-search-integrationtest-showcase-library-lucene-next,:hibernate-search-integrationtest-spring-repackaged-application,:hibernate-search-integrationtest-spring-repackaged-model" },
           { "name": "JDK", "java-test-version": 21,
             "maven-args": "-f integrationtest -Dgib.buildAll=true" },
-          { "name": "JDK", "java-test-version": 26,
-            "maven-args": "-f integrationtest -Dgib.buildAll=true -Dtest.launcher.args=--enable-preview -Dnet.bytebuddy.experimental=true" },
           { "name": "JDK", "java-test-version": 27,
             "maven-args": "-f integrationtest -Dgib.buildAll=true -Dtest.launcher.args=--enable-preview -Dnet.bytebuddy.experimental=true" },
           { "name": "JDK", "java-test-version": 28, "java-test-from": "jdk.java.net",
