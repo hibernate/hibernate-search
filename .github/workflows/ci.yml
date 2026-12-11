@@ -58,7 +58,8 @@ jobs:
     permissions:
       contents: read
     with:
-      initial-build-runs-on: "runs-on/fleet=linux-standard/env=ibm"
+      initial-build-runner-property: RUNNER_INITIAL
+      checks-runner-property: RUNNER_CHECKS
       run-sonar: true
       # --- Databases ---
       #
@@ -75,20 +76,20 @@ jobs:
       # the 'elasticsearch' or 'opensearch' label, matching the nightly matrix.
       matrix-json: >-
         [
-          { "name": "Elasticsearch / h2" },
+          { "name": "Elasticsearch / h2", "runner-property": "RUNNER_ELASTICSEARCH" },
           { "name": "JDK", "java-test-version": 17,
             "maven-args": "-f integrationtest -Dgib.buildAll=true",
-            "runs-on": "runs-on/fleet=linux-standard/env=commonhaus" },
-          { "name": "PostgreSQL", "db-profile": "ci-postgresql" },
+            "runner-property": "RUNNER_JDK" },
+          { "name": "PostgreSQL", "runner-property": "RUNNER_DB_POSTGRESQL", "db-profile": "ci-postgresql" },
           { "name": "Oracle", "db-profile": "ci-oracle",
-            "runs-on": "runs-on/fleet=linux-standard/env=ibm" },
+            "runner-property": "RUNNER_DB_ORACLE" },
           { "name": "OpenSearch", "es-distribution": "opensearch", "es-version": "3.4.0",
-            "runs-on": "runs-on/fleet=linux-standard/env=commonhaus" },
+            "runner-property": "RUNNER_OPENSEARCH" },
           { "name": "Windows", "full-build": true, "coverage": false,
             "maven-args": "-Dtest.elasticsearch.skip=true",
-            "runs-on": "windows-latest" },
-          { "name": "Eclipse compiler", "full-build": true, "eclipse": true, "coverage": false }
-          ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'elasticsearch') && ', { "name": "Elasticsearch", "es-distribution": "elastic", "es-version": "7.10.2" }, { "name": "Elasticsearch", "es-distribution": "elastic", "es-version": "7.17.29" }, { "name": "Elasticsearch", "es-distribution": "elastic", "es-version": "8.19.6" }' || '' }}
-          ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'opensearch') && ', { "name": "OpenSearch", "es-distribution": "opensearch", "es-version": "1.3.20" }, { "name": "OpenSearch", "es-distribution": "opensearch", "es-version": "2.19.3" }, { "name": "Amazon OpenSearch Serverless", "es-distribution": "amazon-opensearch-serverless" }' || '' }}
+            "runner-property": "RUNNER_WINDOWS" },
+          { "name": "Eclipse compiler", "runner-property": "RUNNER_ECLIPSE", "full-build": true, "eclipse": true, "coverage": false }
+          ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'elasticsearch') && ', { "name": "Elasticsearch", "runner-property": "RUNNER_ELASTICSEARCH", "es-distribution": "elastic", "es-version": "7.10.2" }, { "name": "Elasticsearch", "runner-property": "RUNNER_ELASTICSEARCH", "es-distribution": "elastic", "es-version": "7.17.29" }, { "name": "Elasticsearch", "runner-property": "RUNNER_ELASTICSEARCH", "es-distribution": "elastic", "es-version": "8.19.6" }' || '' }}
+          ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'opensearch') && ', { "name": "OpenSearch", "runner-property": "RUNNER_OPENSEARCH", "es-distribution": "opensearch", "es-version": "1.3.20" }, { "name": "OpenSearch", "runner-property": "RUNNER_OPENSEARCH", "es-distribution": "opensearch", "es-version": "2.19.3" }, { "name": "Amazon OpenSearch Serverless", "runner-property": "RUNNER_OPENSEARCH", "es-distribution": "amazon-opensearch-serverless" }' || '' }}
         ]
     secrets: inherit
