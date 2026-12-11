@@ -61,12 +61,7 @@ and [.github/workflows/build.yml](.github/workflows/build.yml) for the branch's 
 * On `main`, add the branch name to `env.NIGHTLY_BRANCHES` at the top of
   `.github/workflows/nightly-dispatch.yml` once its nightly matrix is ready.
 
-### Jenkins during the transition
-
-The existing [Jenkins CI pipeline](https://ci.hibernate.org/job/hibernate-search/)
-and [Jenkins nightly job](https://ci.hibernate.org/view/Search/job/hibernate-search-nightly/)
-also run during the rollout. Confirm that GitHub Actions CI and nightly builds
-pass for this branch before retiring the Jenkins jobs they replace.
+### Jenkins CI
 
 The [Jenkinsfile](Jenkinsfile) provides manual environment selection and runs
 tests against real AWS Elasticsearch/OpenSearch Service endpoints using locked
