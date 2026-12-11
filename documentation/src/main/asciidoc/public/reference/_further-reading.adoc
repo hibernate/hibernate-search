@@ -30,7 +30,7 @@ most of which include tutorials and/or simple applications.
 [[further-reading-elasticsearch]]
 == Elasticsearch
 
-link:{elasticsearchDocUrl}[Elasticsearch's reference documentation] is an excellent starting point
+link:{elasticsearchDocUrl}/reference/elasticsearch[Elasticsearch's reference documentation] is an excellent starting point
 to learn more about Elasticsearch.
 
 [[further-reading-lucene]]

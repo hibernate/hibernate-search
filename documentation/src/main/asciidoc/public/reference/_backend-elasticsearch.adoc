@@ -124,7 +124,7 @@ https://hibernate.atlassian.net/browse/HSEARCH-4930[HSEARCH-4930].
 === [[_upgrading_elasticsearch]] Upgrading Elasticsearch
 
 When upgrading your Elasticsearch cluster, some
-https://www.elastic.co/guide/en/elasticsearch/reference/current/setup-upgrade.html[administrative tasks]
+{elasticsearchDocUrl}/deploy-manage/upgrade/deployment-or-cluster[administrative tasks]
 are still required on your cluster: Hibernate Search will not take care of those.
 
 On top of that, there might be some fundamental differences between some versions of Elasticsearch.
@@ -749,7 +749,7 @@ include::../components/_sharding-intro-note.adoc[]
 
 Elasticsearch disables sharding by default.
 To enable it,
-link:{elasticsearchDocUrl}/index-modules.html#_static_index_settings[set the property `index.number_of_shards` in your cluster].
+link:{elasticsearchDocUrl}/reference/elasticsearch/index-settings/index-modules#_static_index_settings[set the property `index.number_of_shards` in your cluster].
 
 [[backend-elasticsearch-schema-management]]
 == [[elasticsearch-schema-management-strategy]] Schema management
@@ -785,7 +785,7 @@ These properties are only effective when creating or validating an index as part
 [[backend-elasticsearch-indexlayout]]
 == Index layout
 
-Hibernate Search works with link:{elasticsearchDocUrl}/indices-aliases.html[aliased] indexes.
+Hibernate Search works with link:{elasticsearchDocUrl}/manage-data/data-store/aliases[aliased] indexes.
 This means an index with a given name in Hibernate Search will not directly be mapped
 to an index with the same name in Elasticsearch.
 
@@ -905,7 +905,7 @@ include::{sourcedir}/org/hibernate/search/documentation/backend/elasticsearch/in
 [[backend-elasticsearch-schema]]
 == Schema ("mapping")
 
-What Elasticsearch calls the link:{elasticsearchDocUrl}/mapping.html["mapping"]
+What Elasticsearch calls the link:{elasticsearchDocUrl}/manage-data/data-store/mapping["mapping"]
 is the schema assigned to each index,
 specifying the data type and capabilities of each "property" (called an "index field" in Hibernate Search).
 
@@ -952,7 +952,7 @@ See <<backend-elasticsearch-field-types-extension>>.
 [cols="m,1,1",options="header"]
 .Field types supported by the Elasticsearch backend
 |====
-|Field type|link:{elasticsearchDocUrl}/mapping-types.html[Data type] in Elasticsearch|Limitations
+|Field type|link:{elasticsearchDocUrl}/reference/elasticsearch/mapping-reference/field-data-types[Data type] in Elasticsearch|Limitations
 |java.lang.String|`text` if an analyzer is defined, `keyword` otherwise|-
 |java.lang.Byte|`byte`|-
 |java.lang.Short|`short`|-
@@ -1102,7 +1102,7 @@ and extracted from the response.
 
 Pros:
 
-* Works correctly when targeting link:{elasticsearchDocUrl}/indices-add-alias.html[index aliases].
+* Works correctly when targeting link:{elasticsearchDocUrl}/api/elasticsearch/operation/operation-indices-put-alias[index aliases].
 
 Cons:
 
@@ -1131,7 +1131,7 @@ a custom <<backend-elasticsearch-indexlayout,index layout>> must be configured.
 [[backend-elasticsearch-mapping-dynamic]]
 === Dynamic mapping
 
-By default, Hibernate Search sets the link:{elasticsearchDocUrl}/dynamic.html[`dynamic`] property in Elasticsearch index mappings to `strict`.
+By default, Hibernate Search sets the link:{elasticsearchDocUrl}/reference/elasticsearch/mapping-reference/dynamic[`dynamic`] property in Elasticsearch index mappings to `strict`.
 This means that attempting to index documents with fields that are not present in the mapping will lead to an indexing failure.
 
 If Hibernate Search is the only client, that won't be a problem,
@@ -1208,7 +1208,7 @@ The ID field is used to retrieve the original document IDs.
 Hibernate Search can <<schema-management,create and validate indexes>>,
 but by default created indexes will only include the bare minimum required to index and search:
 the mapping, and the analysis settings.
-Should you need to customize some link:{elasticsearchDocUrl}/mapping-params.html[mapping parameters],
+Should you need to customize some link:{elasticsearchDocUrl}/reference/elasticsearch/mapping-reference/mapping-parameters[mapping parameters],
 it is possible to provide a custom mapping to Hibernate Search:
 it will include the custom mapping when creating an index.
 
@@ -1278,7 +1278,7 @@ has a `String name` property annotated with `@FullTextField`.
 [[backend-elasticsearch-mapping-custom-disabling-source]]
 ==== [[_disable_source]] Disabling `_source`
 
-Using this feature it is possible to link:{elasticsearchDocUrl}/mapping-source-field.html[disable the `_source` field].
+Using this feature it is possible to link:{elasticsearchDocUrl}/reference/elasticsearch/mapping-reference/mapping-source-field[disable the `_source` field].
 For instance, you could pass a `custom/index-mapping.json` file like the following:
 
 .Possible content of `custom/index-mapping.json` file to disable the `_source` field
@@ -1363,7 +1363,7 @@ If necessary, they can be overridden by defining your own analyzer with the same
 
 The Elasticsearch backend comes with several built-in analyzers.
 The exact list depends on the version of Elasticsearch and can be found
-link:{elasticsearchDocUrl}/analysis-analyzers.html[here].
+link:{elasticsearchDocUrl}/reference/text-analysis/analyzer-reference[here].
 
 Regardless of the Elasticsearch version,
 analyzers whose name is listed as a constant in `org.hibernate.search.engine.backend.analysis.AnalyzerNames`
@@ -1444,11 +1444,11 @@ To know which analyzers, character filters, tokenizers and token filters are ava
 refer to the documentation:
 
 * If you want to use a built-in analyzer and not create your own:
-{elasticsearchDocUrl}/analysis-analyzers.html[analyzers];
+{elasticsearchDocUrl}/reference/text-analysis/analyzer-reference[analyzers];
 * If you want to define your own analyzer:
-{elasticsearchDocUrl}/analysis-charfilters.html[character filters],
-{elasticsearchDocUrl}/analysis-tokenizers.html[tokenizers],
-{elasticsearchDocUrl}/analysis-tokenfilters.html[token filters].
+{elasticsearchDocUrl}/reference/text-analysis/character-filter-reference[character filters],
+{elasticsearchDocUrl}/reference/text-analysis/tokenizer-reference[tokenizers],
+{elasticsearchDocUrl}/reference/text-analysis/token-filter-reference[token filters].
 
 [[backend-elasticsearch-analysis-analyzers-default]]
 === Overriding the default analyzer
@@ -1481,7 +1481,7 @@ include::{resourcesdir}/analysis/elasticsearch-default-override.properties[tags=
 == [[_custom_index_settings]] Custom index settings
 
 Hibernate Search can <<schema-management,create and validate indexes>>, but by default created indexes will only include the bare minimum required to index and search: the mapping, and the analysis settings.
-Should you need to set some link:{elasticsearchDocUrl}/index-modules.html#index-modules-settings[custom index settings], it is possible to provide these settings to Hibernate Search: it will include them when creating an index and take them into account when validating an index.
+Should you need to set some link:{elasticsearchDocUrl}/reference/elasticsearch/index-settings/index-modules[custom index settings], it is possible to provide these settings to Hibernate Search: it will include them when creating an index and take them into account when validating an index.
 
 [source, properties]
 ----
@@ -1557,7 +1557,7 @@ Also, we generally want to preserve the relative order of these requests
 when they are about the same documents.
 
 For these reasons, Hibernate Search pushes these requests to ordered queues
-and relies on the link:{elasticsearchDocUrl}/docs-bulk.html[Bulk API] to send them in batches.
+and relies on the link:{elasticsearchDocUrl}/api/elasticsearch/operation/operation-bulk[Bulk API] to send them in batches.
 Each index maintains 10 queues holding at most 1000 elements each,
 and each queue will send bulk requests of at most 100 indexing requests.
 Queues operate independently (in parallel), but each queue sends one bulk request after the other,
@@ -1627,7 +1627,7 @@ when the application is under very high load.
 [[backend-elasticsearch-indexing-queues-circuit-breaker]]
 ====
 Elasticsearch nodes can only handle so many parallel requests,
-and in particular they link:{elasticsearchDocUrl}/circuit-breaker.html[limit the amount of memory]
+and in particular they link:{elasticsearchDocUrl}/reference/elasticsearch/configuration-reference/circuit-breaker-settings[limit the amount of memory]
 available to store all pending requests at any given time.
 
 In order to avoid indexing failures, avoid using overly large numbers
@@ -1643,7 +1643,7 @@ include::../components/_writing-reading-intro-note.adoc[]
 [[backend-elasticsearch-io-commit]]
 === Commit
 
-When writing to indexes, Elasticsearch relies on a link:{elasticsearchDocUrl}/index-modules-translog.html[transaction log]
+When writing to indexes, Elasticsearch relies on a link:{elasticsearchDocUrl}/reference/elasticsearch/index-settings/translog[transaction log]
 to make sure that changes, even uncommitted, are always safe as soon as the REST API call returns.
 
 For that reason, the concept of "commit" is not as important to the Elasticsearch backend,
@@ -1655,11 +1655,11 @@ and commit requirements are largely irrelevant.
 When reading from indexes, Elasticsearch relies on a periodically refreshed index reader,
 meaning that search queries will return slightly out-of-date results,
 unless a refresh was forced:
-this is called link:{elasticsearchDocUrl}/getting-started-concepts.html#_near_realtime_nrt[near-real-time] behavior.
+this is called link:{elasticsearchDocUrl}/manage-data/data-store/near-real-time-search[near-real-time] behavior.
 
 By default, the index reader is refreshed every second,
 but this can be customized on the Elasticsearch side through index settings:
-see the `refresh_interval` setting on link:{elasticsearchDocUrl}/index-modules.html[this page].
+see the `refresh_interval` setting on link:{elasticsearchDocUrl}/reference/elasticsearch/index-settings/index-modules[this page].
 
 [[backend-elasticsearch-search]]
 == Searching
