@@ -683,6 +683,92 @@ updates:
         patterns:
           # Include all:
           - "*"
+
+  - package-ecosystem: "docker"
+    registries:
+      - dockerhub
+      - ibm-icr
+    directory: "/build/container/database"
+    target-branch: "9.0"
+    commit-message:
+      prefix: "[9.0] "
+    schedule:
+      interval: "monthly"
+    assignees: ["marko-bekhta"]
+    groups:
+      database-containers:
+        patterns:
+          - "*"
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-patch"]
+      # PostgreSQL uses major.minor tags for bug-fix releases, e.g. 18.1 -> 18.2.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-minor"]
+
+  - package-ecosystem: "docker"
+    registries:
+      - dockerhub
+      - ibm-icr
+    directory: "/build/container/database"
+    target-branch: "8.4"
+    commit-message:
+      prefix: "[8.4] "
+    schedule:
+      interval: "monthly"
+    assignees: ["marko-bekhta"]
+    groups:
+      database-containers:
+        patterns:
+          - "*"
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-patch"]
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-minor"]
+
+  - package-ecosystem: "docker"
+    registries:
+      - dockerhub
+      - ibm-icr
+    directory: "/build/container/database"
+    target-branch: "8.2"
+    commit-message:
+      prefix: "[8.2] "
+    schedule:
+      interval: "monthly"
+    assignees: ["marko-bekhta"]
+    groups:
+      database-containers:
+        patterns:
+          - "*"
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-patch"]
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-minor"]
+
+  - package-ecosystem: "docker"
+    registries:
+      - dockerhub
+      - ibm-icr
+    directory: "/build/container/database"
+    target-branch: "7.2"
+    commit-message:
+      prefix: "[7.2] "
+    schedule:
+      interval: "monthly"
+    assignees: ["marko-bekhta"]
+    groups:
+      database-containers:
+        patterns:
+          - "*"
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-patch"]
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-minor"]
+
   - package-ecosystem: "docker"
     registries:
       - dockerhub

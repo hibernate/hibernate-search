@@ -235,7 +235,8 @@ to prepare local commits for both branches.
   incoming series. Update `version.org.hibernate.search.previous-stable` when the
   outgoing series has a Final. Add the maintenance branch to the
   [nightly branch list](#onboarding-a-branch-to-nightly-ci) and the patch-only
-  Dependabot configuration for Maven dependencies and Elasticsearch and OpenSearch test images.
+  Dependabot configuration for Maven dependencies and database, Elasticsearch,
+  and OpenSearch test images.
 
 When publishing the branch, ensure
 [GitHub branch protection](https://github.com/hibernate/hibernate-search/settings/branches/)
