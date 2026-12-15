@@ -93,10 +93,11 @@ release workflow.
   `target-branch` and the matching `[major.minor] ` commit prefix. Add the
   wildcard ignore rule for major and minor updates used by the other
   maintenance branches.
-- Add a matching patch-only Docker entry for `/build/container/search-backend`
-  so Dependabot proposes Elasticsearch and OpenSearch test image updates.
-  When reviewing those updates, check whether the Maven test-version properties
-  and both OpenSearch Dockerfiles need to move together.
+- Copy the maintenance-branch Docker entries for `/build/container/database`
+  and `/build/container/search-backend`, including the PostgreSQL rule for its
+  two-part release tags. When reviewing search backend updates, check whether
+  the Maven test-version properties and both OpenSearch Dockerfiles need to move
+  together.
 - Commit the main-side changes locally.
 
 ## Verify the prepared commits
