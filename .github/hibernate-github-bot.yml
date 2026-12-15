@@ -2,7 +2,11 @@
 jira:
   projectKey: "HSEARCH"
   ignore:
-    # See the `build-dependencies` group in the Dependabot's configuration file
+    # Keep these group names in sync with .github/dependabot.yml.
+    # Match both main and maintenance branch titles, including single-dependency group updates.
+    # "Bump the build-dependencies group with 8 updates"
+    # "[8.2] Bump the test-dependencies group with 4 updates"
+    # "[8.2] Bump org.postgresql:postgresql from 42.7.14 to 42.7.15 in the test-dependencies group"
     - user: dependabot[bot]
       titlePattern: '(?:\[[^]]+\] )?Bump.*the (build-dependencies|database-containers|build-containers|workflow-actions) group.*+'
   ignoreFiles:
@@ -67,7 +71,7 @@ licenseAgreement:
   enabled: true
   ignore:
     - user: dependabot[bot]
-      titlePattern: "Bump.*"
+      titlePattern: '(?:\[[^]]+\] )?Bump.*'
     # Members of this team already agreed to both LGPL and ASL2 for all their contributions.
     - team:
         name: license-agreement
@@ -78,6 +82,6 @@ branches:
   titlePrefix: "[%s]"
   label: "%s"
   ignore:
-    # We ignore all dependabot PRs for a license check:
+    # Dependabot already uses a branch-specific title prefix.
     - user: dependabot[bot]
       titlePattern: '(?:\[[^]]+\] )?Bump.*'

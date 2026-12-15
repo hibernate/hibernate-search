@@ -34,15 +34,17 @@ updates:
       interval: "weekly"
       day: "tuesday"
     assignees: ["marko-bekhta"]
-    # We don't trigger Jenkins or GitHub Actions builds on pull requests from dependabot,
-    # so we can safely use a high limit here.
+    # We usually don't trigger builds on pull requests from dependabot,
+    # so we can safely use a higher limit here.
     open-pull-requests-limit: 20
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Keep these group names consistent on the maintenance branches below.
+      # Hibernate Bot matches their PR titles in jira.ignore in .github/hibernate-github-bot.yml.
+      # Dependabot also includes the group name in the head branch, for example
+      # dependabot/maven/build-dependencies-abc123 or dependabot/maven/8.2/test-dependencies-abc123.
+      # Keep versions that affect published artifacts or platform BOMs outside these groups.
+      # Build-only dependencies, including Maven plugins, compilers and documentation tooling.
+      # Dependabot PR title example "Bump the build-dependencies group with 8 updates".
       build-dependencies:
         patterns:
           # Maven extensions:
@@ -56,7 +58,32 @@ updates:
           - "*owasp*"
           - "io.github.gitflow-incremental-builder:*"
           - "com.puppycrawl.tools:*"
-          # DB drivers:
+          # Build and documentation tooling:
+          - "org.apache.groovy:groovy-jsr223" # used for scripting maven plugin
+          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
+          - "org.hibernate.infra:hibernate-asciidoctor-*" # Hibernate theme and extensions
+          - "version.org.hibernate.infra.hibernate-asciidoctor-*" # Maven property names
+          - "org.jsoup:*"
+          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Eclipse compiler and IDE integration:
+          - "org.codehaus.plexus:*"
+          - "org.eclipse.jdt:*"
+          - "org.eclipse.m2e:*"
+          - "javax.inject:javax.inject" # used by our Maven Enforcer rule
+          # We only use the version of WildFly for a link in the documentation.
+          - "org.wildfly:wildfly-dist"
+          # Used to generate reports during build time.
+          - "org.yaml:snakeyaml"
+        exclude-patterns:
+          # The Maven plugin wildcard also matches artifacts managed in the platform BOMs.
+          - "org.apache.avro:*"
+          - "org.hibernate.orm:*"
+          - "net.bytebuddy:*"
+      # Test-only dependencies, including JDBC drivers, test libraries and benchmarks.
+      # Dependabot PR title example "Bump the test-dependencies group with 4 updates".
+      test-dependencies:
+        patterns:
+          # JDBC drivers used in integration tests:
           - "com.h2database:h2"
           - "org.postgresql:postgresql"
           - "org.mariadb.jdbc:mariadb-java-client"
@@ -64,12 +91,10 @@ updates:
           - "com.ibm.db2:jcc"
           - "com.oracle.database.jdbc:ojdbc*"
           - "com.microsoft.sqlserver:mssql-jdbc"
-          # Other test dependencies
-          - "org.apache.groovy:groovy-jsr223" # used for scripting maven plugin
+          # Test libraries, runtimes and benchmarks:
           - "org.apache.commons:commons-math3" # used in hibernate-search-util-common tests
           - "org.openjdk.jmh:*" # performance testing dependency
           - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
           - "org.jboss.marshalling:jboss-marshalling" # JBeret IT dependency
           - "org.wildfly.security:wildfly-security-manager" # JBeret IT dependency
           - "org.springframework.boot:*" # Spring is only for ITs
@@ -83,22 +108,20 @@ updates:
           - "org.awaitility:*"
           - "org.skyscreamer:*"
           - "com.github.tomakehurst:*"
-          - "org.jsoup:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
-          - "org.testcontainers:testcontainers-bom"
+          - "org.testcontainers:*"
           - "org.junit:*"
           - "org.jboss.weld.se:*"
-          # Eclipse compiler
-          - "org.codehaus.plexus:*"
-          - "org.eclipse.jdt:*"
-          # We only use the version of WildFly for a link in the documentation
-          - "org.wildfly:wildfly-dist"
-          # Used to generate reports during build time:
-          - "org.yaml:snakeyaml"
+          - "com.ibm.jbatch:*" # used by our internal Jakarta Batch test runtime
     ignore:
-      # These dependencies are updated manually
+      # Hibernate libraries and the Develocity extension are updated manually.
+      # List their groups explicitly so the Asciidoctor tooling can be updated by Dependabot.
       - dependency-name: "org.hibernate:*"
-      - dependency-name: "org.hibernate.*:*"
+      - dependency-name: "org.hibernate.accessor:*"
+      - dependency-name: "org.hibernate.common:*"
+      - dependency-name: "org.hibernate.infra.develocity:*"
+      - dependency-name: "org.hibernate.models:*"
+      - dependency-name: "org.hibernate.orm:*"
+      - dependency-name: "org.hibernate.search:*"
       # We align this dependency on the Lucene version (more recent hppc versiosn need JDK 21+).
       - dependency-name: "com.carrotsearch:*"
       # AWS SDK releases way too often (every week?); ignore all patch updates
@@ -163,11 +186,8 @@ updates:
     assignees: ["marko-bekhta"]
     open-pull-requests-limit: 20
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Build-only dependencies, including Maven plugins, compilers and documentation tooling.
+      # Dependabot PR title example "[9.0] Bump the build-dependencies group with 8 updates".
       build-dependencies:
         patterns:
           # Maven extensions:
@@ -181,7 +201,32 @@ updates:
           - "*owasp*"
           - "io.github.gitflow-incremental-builder:*"
           - "com.puppycrawl.tools:*"
-          # DB drivers:
+          # Build and documentation tooling:
+          - "org.apache.groovy:groovy-jsr223" # used for scripting maven plugin
+          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
+          - "org.hibernate.infra:hibernate-asciidoctor-*" # Hibernate theme and extensions
+          - "version.org.hibernate.infra.hibernate-asciidoctor-*" # Maven property names
+          - "org.jsoup:*"
+          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Eclipse compiler and IDE integration:
+          - "org.codehaus.plexus:*"
+          - "org.eclipse.jdt:*"
+          - "org.eclipse.m2e:*"
+          - "javax.inject:javax.inject" # used by our Maven Enforcer rule
+          # We only use the version of WildFly for a link in the documentation.
+          - "org.wildfly:wildfly-dist"
+          # Used to generate reports during build time.
+          - "org.yaml:snakeyaml"
+        exclude-patterns:
+          # The Maven plugin wildcard also matches artifacts managed in the platform BOMs.
+          - "org.apache.avro:*"
+          - "org.hibernate.orm:*"
+          - "net.bytebuddy:*"
+      # Test-only dependencies, including JDBC drivers, test libraries and benchmarks.
+      # Dependabot PR title example "[9.0] Bump the test-dependencies group with 4 updates".
+      test-dependencies:
+        patterns:
+          # JDBC drivers used in integration tests:
           - "com.h2database:h2"
           - "org.postgresql:postgresql"
           - "org.mariadb.jdbc:mariadb-java-client"
@@ -189,12 +234,10 @@ updates:
           - "com.ibm.db2:jcc"
           - "com.oracle.database.jdbc:ojdbc*"
           - "com.microsoft.sqlserver:mssql-jdbc"
-          # Other test dependencies
-          - "org.apache.groovy:groovy-jsr223" # used for scripting maven plugin
+          # Test libraries, runtimes and benchmarks:
           - "org.apache.commons:commons-math3" # used in hibernate-search-util-common tests
           - "org.openjdk.jmh:*" # performance testing dependency
           - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
           - "org.jboss.marshalling:jboss-marshalling" # JBeret IT dependency
           - "org.wildfly.security:wildfly-security-manager" # JBeret IT dependency
           - "org.springframework.boot:*" # Spring is only for ITs
@@ -208,22 +251,20 @@ updates:
           - "org.awaitility:*"
           - "org.skyscreamer:*"
           - "com.github.tomakehurst:*"
-          - "org.jsoup:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
-          - "org.testcontainers:testcontainers-bom"
+          - "org.testcontainers:*"
           - "org.junit:*"
           - "org.jboss.weld.se:*"
-          # Eclipse compiler
-          - "org.codehaus.plexus:*"
-          - "org.eclipse.jdt:*"
-          # We only use the version of WildFly for a link in the documentation
-          - "org.wildfly:wildfly-dist"
-          # Used to generate reports during build time:
-          - "org.yaml:snakeyaml"
+          - "com.ibm.jbatch:*" # used by our internal Jakarta Batch test runtime
     ignore:
-      # These dependencies are updated manually
+      # Hibernate libraries and the Develocity extension are updated manually.
+      # List their groups explicitly so the Asciidoctor tooling can be updated by Dependabot.
       - dependency-name: "org.hibernate:*"
-      - dependency-name: "org.hibernate.*:*"
+      - dependency-name: "org.hibernate.accessor:*"
+      - dependency-name: "org.hibernate.common:*"
+      - dependency-name: "org.hibernate.infra.develocity:*"
+      - dependency-name: "org.hibernate.models:*"
+      - dependency-name: "org.hibernate.orm:*"
+      - dependency-name: "org.hibernate.search:*"
       # We align this dependency on the Lucene version (more recent hppc versiosn need JDK 21+).
       - dependency-name: "com.carrotsearch:*"
       # AWS SDK releases way too often (every week?); ignore all patch updates
@@ -292,11 +333,8 @@ updates:
     assignees: ["marko-bekhta"]
     open-pull-requests-limit: 20
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Build-only dependencies, including Maven plugins, compilers and documentation tooling.
+      # Dependabot PR title example "[8.4] Bump the build-dependencies group with 8 updates".
       build-dependencies:
         patterns:
           # Maven extensions:
@@ -310,7 +348,32 @@ updates:
           - "*owasp*"
           - "io.github.gitflow-incremental-builder:*"
           - "com.puppycrawl.tools:*"
-          # DB drivers:
+          # Build and documentation tooling:
+          - "org.apache.groovy:groovy-jsr223" # used for scripting maven plugin
+          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
+          - "org.hibernate.infra:hibernate-asciidoctor-*" # Hibernate theme and extensions
+          - "version.org.hibernate.infra.hibernate-asciidoctor-*" # Maven property names
+          - "org.jsoup:*"
+          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Eclipse compiler and IDE integration:
+          - "org.codehaus.plexus:*"
+          - "org.eclipse.jdt:*"
+          - "org.eclipse.m2e:*"
+          - "javax.inject:javax.inject" # used by our Maven Enforcer rule
+          # We only use the version of WildFly for a link in the documentation.
+          - "org.wildfly:wildfly-dist"
+          # Used to generate reports during build time.
+          - "org.yaml:snakeyaml"
+        exclude-patterns:
+          # The Maven plugin wildcard also matches artifacts managed in the platform BOMs.
+          - "org.apache.avro:*"
+          - "org.hibernate.orm:*"
+          - "net.bytebuddy:*"
+      # Test-only dependencies, including JDBC drivers, test libraries and benchmarks.
+      # Dependabot PR title example "[8.4] Bump the test-dependencies group with 4 updates".
+      test-dependencies:
+        patterns:
+          # JDBC drivers used in integration tests:
           - "com.h2database:h2"
           - "org.postgresql:postgresql"
           - "org.mariadb.jdbc:mariadb-java-client"
@@ -318,12 +381,10 @@ updates:
           - "com.ibm.db2:jcc"
           - "com.oracle.database.jdbc:ojdbc*"
           - "com.microsoft.sqlserver:mssql-jdbc"
-          # Other test dependencies
-          - "org.apache.groovy:groovy-jsr223" # used for scripting maven plugin
+          # Test libraries, runtimes and benchmarks:
           - "org.apache.commons:commons-math3" # used in hibernate-search-util-common tests
           - "org.openjdk.jmh:*" # performance testing dependency
           - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
           - "org.jboss.marshalling:jboss-marshalling" # JBeret IT dependency
           - "org.wildfly.security:wildfly-security-manager" # JBeret IT dependency
           - "org.springframework.boot:*" # Spring is only for ITs
@@ -337,22 +398,20 @@ updates:
           - "org.awaitility:*"
           - "org.skyscreamer:*"
           - "com.github.tomakehurst:*"
-          - "org.jsoup:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
-          - "org.testcontainers:testcontainers-bom"
+          - "org.testcontainers:*"
           - "org.junit:*"
           - "org.jboss.weld.se:*"
-          # Eclipse compiler
-          - "org.codehaus.plexus:*"
-          - "org.eclipse.jdt:*"
-          # We only use the version of WildFly for a link in the documentation
-          - "org.wildfly:wildfly-dist"
-          # Used to generate reports during build time:
-          - "org.yaml:snakeyaml"
+          - "com.ibm.jbatch:*" # used by our internal Jakarta Batch test runtime
     ignore:
-      # These dependencies are updated manually
+      # Hibernate libraries and the Develocity extension are updated manually.
+      # List their groups explicitly so the Asciidoctor tooling can be updated by Dependabot.
       - dependency-name: "org.hibernate:*"
-      - dependency-name: "org.hibernate.*:*"
+      - dependency-name: "org.hibernate.accessor:*"
+      - dependency-name: "org.hibernate.common:*"
+      - dependency-name: "org.hibernate.infra.develocity:*"
+      - dependency-name: "org.hibernate.models:*"
+      - dependency-name: "org.hibernate.orm:*"
+      - dependency-name: "org.hibernate.search:*"
       # AWS SDK releases way too often (every week?); ignore all patch updates
       - dependency-name: "software.amazon.awssdk:*"
         update-types: ["version-update:semver-patch"]
@@ -414,11 +473,8 @@ updates:
     assignees: ["marko-bekhta"]
     open-pull-requests-limit: 20
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Build-only dependencies, including Maven plugins, compilers and documentation tooling.
+      # Dependabot PR title example "[8.2] Bump the build-dependencies group with 8 updates".
       build-dependencies:
         patterns:
           # Maven extensions:
@@ -432,7 +488,32 @@ updates:
           - "*owasp*"
           - "io.github.gitflow-incremental-builder:*"
           - "com.puppycrawl.tools:*"
-          # DB drivers:
+          # Build and documentation tooling:
+          - "org.apache.groovy:groovy-jsr223" # used for scripting maven plugin
+          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
+          - "org.hibernate.infra:hibernate-asciidoctor-*" # Hibernate theme and extensions
+          - "version.org.hibernate.infra.hibernate-asciidoctor-*" # Maven property names
+          - "org.jsoup:*"
+          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Eclipse compiler and IDE integration:
+          - "org.codehaus.plexus:*"
+          - "org.eclipse.jdt:*"
+          - "org.eclipse.m2e:*"
+          - "javax.inject:javax.inject" # used by our Maven Enforcer rule
+          # We only use the version of WildFly for a link in the documentation.
+          - "org.wildfly:wildfly-dist"
+          # Used to generate reports during build time.
+          - "org.yaml:snakeyaml"
+        exclude-patterns:
+          # The Maven plugin wildcard also matches artifacts managed in the platform BOMs.
+          - "org.apache.avro:*"
+          - "org.hibernate.orm:*"
+          - "net.bytebuddy:*"
+      # Test-only dependencies, including JDBC drivers, test libraries and benchmarks.
+      # Dependabot PR title example "[8.2] Bump the test-dependencies group with 4 updates".
+      test-dependencies:
+        patterns:
+          # JDBC drivers used in integration tests:
           - "com.h2database:h2"
           - "org.postgresql:postgresql"
           - "org.mariadb.jdbc:mariadb-java-client"
@@ -440,12 +521,10 @@ updates:
           - "com.ibm.db2:jcc"
           - "com.oracle.database.jdbc:ojdbc*"
           - "com.microsoft.sqlserver:mssql-jdbc"
-          # Other test dependencies
-          - "org.apache.groovy:groovy-jsr223" # used for scripting maven plugin
+          # Test libraries, runtimes and benchmarks:
           - "org.apache.commons:commons-math3" # used in hibernate-search-util-common tests
           - "org.openjdk.jmh:*" # performance testing dependency
           - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
           - "org.jboss.marshalling:jboss-marshalling" # JBeret IT dependency
           - "org.wildfly.security:wildfly-security-manager" # JBeret IT dependency
           - "org.springframework.boot:*" # Spring is only for ITs
@@ -459,22 +538,20 @@ updates:
           - "org.awaitility:*"
           - "org.skyscreamer:*"
           - "com.github.tomakehurst:*"
-          - "org.jsoup:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
-          - "org.testcontainers:testcontainers-bom"
+          - "org.testcontainers:*"
           - "org.junit:*"
           - "org.jboss.weld.se:*"
-          # Eclipse compiler
-          - "org.codehaus.plexus:*"
-          - "org.eclipse.jdt:*"
-          # We only use the version of WildFly for a link in the documentation
-          - "org.wildfly:wildfly-dist"
-          # Used to generate reports during build time:
-          - "org.yaml:snakeyaml"
+          - "com.ibm.jbatch:*" # used by our internal Jakarta Batch test runtime
     ignore:
-      # These dependencies are updated manually
+      # Hibernate libraries and the Develocity extension are updated manually.
+      # List their groups explicitly so the Asciidoctor tooling can be updated by Dependabot.
       - dependency-name: "org.hibernate:*"
-      - dependency-name: "org.hibernate.*:*"
+      - dependency-name: "org.hibernate.accessor:*"
+      - dependency-name: "org.hibernate.common:*"
+      - dependency-name: "org.hibernate.infra.develocity:*"
+      - dependency-name: "org.hibernate.models:*"
+      - dependency-name: "org.hibernate.orm:*"
+      - dependency-name: "org.hibernate.search:*"
       # AWS SDK releases way too often (every week?); ignore all patch updates
       - dependency-name: "software.amazon.awssdk:*"
         update-types: ["version-update:semver-patch"]
@@ -536,11 +613,8 @@ updates:
     assignees: ["marko-bekhta"]
     open-pull-requests-limit: 20
     groups:
-      # This group combines all build-only dependencies. Published artifacts do not depend on them.
-      # Grouping such dependencies will make Dependabot create PRs with a branch name
-      # following the pattern (`dependabot/maven/build-dependencies-.*`)
-      # and with a title like `Bump the build-dependencies group with 8 updates` that we can easily
-      # use for Hibernate Bot rules.
+      # Build-only dependencies, including Maven plugins, compilers and documentation tooling.
+      # Dependabot PR title example "[7.2] Bump the build-dependencies group with 8 updates".
       build-dependencies:
         patterns:
           # Maven extensions:
@@ -554,7 +628,33 @@ updates:
           - "*owasp*"
           - "io.github.gitflow-incremental-builder:*"
           - "com.puppycrawl.tools:*"
-          # DB drivers:
+          # Build and documentation tooling:
+          - "org.apache.groovy:groovy-jsr223" # used for scripting maven plugin
+          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
+          - "org.hibernate.infra:hibernate-asciidoctor-*" # Hibernate theme and extensions
+          - "version.org.hibernate.infra.hibernate-asciidoctor-*" # Maven property names
+          - "org.jsoup:*"
+          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
+          # Eclipse compiler and IDE integration:
+          - "org.codehaus.plexus:*"
+          - "org.eclipse.jdt:*"
+          - "org.eclipse.m2e:*"
+          - "javax.inject:javax.inject" # used by our Maven Enforcer rule
+          # We only use the version of WildFly for a link in the documentation.
+          - "org.wildfly.bom:wildfly"
+          # 7.2 has no platform BOM exposing the logging tools version.
+          - "org.jboss.logging:jboss-logging-*"
+          - "version.org.jboss.logging.jboss-logging-tools"
+        exclude-patterns:
+          # The Maven plugin wildcard also matches artifacts managed in the platform BOMs.
+          - "org.apache.avro:*"
+          - "org.hibernate.orm:*"
+          - "net.bytebuddy:*"
+      # Test-only dependencies, including JDBC drivers, test libraries and benchmarks.
+      # Dependabot PR title example "[7.2] Bump the test-dependencies group with 4 updates".
+      test-dependencies:
+        patterns:
+          # JDBC drivers used in integration tests:
           - "com.h2database:h2"
           - "org.apache.derby:derby"
           - "org.postgresql:postgresql"
@@ -563,13 +663,11 @@ updates:
           - "com.ibm.db2:jcc"
           - "com.oracle.database.jdbc:ojdbc*"
           - "com.microsoft.sqlserver:mssql-jdbc"
-          # Other test dependencies
-          - "org.apache.groovy:groovy-jsr223" # used for scripting maven plugin
+          # Test libraries, runtimes and benchmarks:
           - "org.apache.commons:commons-lang3" # used in hibernate-search-util-common tests
           - "org.apache.commons:commons-math3" # used to solve dependency convergence for Wiremock
           - "org.openjdk.jmh:*" # performance testing dependency
           - "com.google.guava:guava" # Guava is used in our test utils
-          - "org.asciidoctor:*" # Asciidoctor is used for rendering the documentation
           - "org.jboss.marshalling:jboss-marshalling" # JBeret IT dependency
           - "org.wildfly.security:wildfly-security-manager" # JBeret IT dependency
           - "org.springframework.boot:*" # Spring is only for ITs
@@ -580,20 +678,21 @@ updates:
           - "org.awaitility:*"
           - "org.skyscreamer:*"
           - "com.github.tomakehurst:*"
-          - "org.jsoup:*"
-          - "org.ow2.asm:*" # for Surefire/Failsafe plugins to support builds on latest JDKs
-          - "org.testcontainers:testcontainers-bom"
+          - "org.testcontainers:*"
           - "org.junit:*"
           - "org.jboss.weld.se:*"
-          # Eclipse compiler
-          - "org.codehaus.plexus:*"
-          - "org.eclipse.jdt:*"
-          # We only use the version of WildFly for a link in the documentation
-          - "org.wildfly.bom:wildfly"
+          - "com.atomikos:transactions-spring-boot*-starter"
+          - "com.ibm.jbatch:*" # used by our internal Jakarta Batch test runtime
     ignore:
-      # These dependencies are updated manually
+      # Hibernate libraries and the Develocity extension are updated manually.
+      # List their groups explicitly so the Asciidoctor tooling can be updated by Dependabot.
       - dependency-name: "org.hibernate:*"
-      - dependency-name: "org.hibernate.*:*"
+      - dependency-name: "org.hibernate.accessor:*"
+      - dependency-name: "org.hibernate.common:*"
+      - dependency-name: "org.hibernate.infra.develocity:*"
+      - dependency-name: "org.hibernate.models:*"
+      - dependency-name: "org.hibernate.orm:*"
+      - dependency-name: "org.hibernate.search:*"
       # AWS SDK releases way too often (every week?); ignore all patch updates
       - dependency-name: "software.amazon.awssdk:*"
         update-types: ["version-update:semver-patch"]

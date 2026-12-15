@@ -138,7 +138,6 @@
         <!-- >>> Common -->
         <version.log4j>2.26.1</version.log4j>
         <version.junit-jupiter>6.0.3</version.junit-jupiter>
-        <version.org.osgi.core>6.0.0</version.org.osgi.core>
         <!-- Make sure to update Ryuk container version in `ryuk.Dockerfile` whenever updating testcontainers to align it with the lib. -->
         <version.testcontainers>2.0.5</version.testcontainers>
 
@@ -147,7 +146,6 @@
         <version.org.assertj.assertj-core>3.27.7</version.org.assertj.assertj-core>
         <version.org.awaitily>4.4.0</version.org.awaitily>
         <version.org.skyscreamer.jsonassert>1.5.1</version.org.skyscreamer.jsonassert>
-        <version.io.takari.junit>1.2.7</version.io.takari.junit>
         <version.org.wiremock.wiremock>3.13.2</version.org.wiremock.wiremock>
         <version.org.apache.commons.math3>3.6.1</version.org.apache.commons.math3>
         <version.commons-codec>1.23.0</version.commons-codec>
@@ -879,11 +877,6 @@
                 <version>${version.org.hamcrest}</version>
             </dependency>
             <dependency>
-                <groupId>io.takari.junit</groupId>
-                <artifactId>takari-cpsuite</artifactId>
-                <version>${version.io.takari.junit}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.mockito</groupId>
                 <artifactId>mockito-core</artifactId>
                 <version>${version.org.mockito}</version>
@@ -902,11 +895,6 @@
                 <groupId>org.apache.logging.log4j</groupId>
                 <artifactId>log4j-slf4j-impl</artifactId>
                 <version>${version.log4j}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.osgi</groupId>
-                <artifactId>org.osgi.core</artifactId>
-                <version>${version.org.osgi.core}</version>
             </dependency>
             <dependency>
                 <groupId>org.assertj</groupId>
@@ -1350,8 +1338,6 @@
                     <artifactId>maven-failsafe-plugin</artifactId>
                     <configuration>
                         <environmentVariables>
-                            <!-- Just to be sure that we are pulling/using the Ryuk from docker.io -->
-                            <TESTCONTAINERS_RYUK_CONTAINER_IMAGE>docker.io/testcontainers/ryuk:0.6.0</TESTCONTAINERS_RYUK_CONTAINER_IMAGE>
                             <!--
                                 Startup checks might want to test whether the images can be pulled (e.g. see `tinyimage.container.image` config property).
                                 To prevent that and speedup the startup a bit the checks are disabled.
