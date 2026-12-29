@@ -144,9 +144,9 @@
         <version.org.hamcrest>3.0</version.org.hamcrest>
         <version.org.mockito>5.25.0</version.org.mockito>
         <version.org.assertj.assertj-core>3.27.7</version.org.assertj.assertj-core>
-        <version.org.awaitily>4.4.0</version.org.awaitily>
+        <version.org.awaitily>4.4.1</version.org.awaitily>
         <version.org.skyscreamer.jsonassert>1.5.1</version.org.skyscreamer.jsonassert>
-        <version.org.wiremock.wiremock>3.13.2</version.org.wiremock.wiremock>
+        <version.org.wiremock.wiremock>3.13.3</version.org.wiremock.wiremock>
         <version.org.apache.commons.math3>3.6.1</version.org.apache.commons.math3>
         <version.commons-codec>1.23.0</version.commons-codec>
         <version.commons-logging>1.4.0</version.commons-logging>
@@ -161,7 +161,7 @@
         <version.org.jboss.weld>5.1.7.Final</version.org.jboss.weld>
 
         <!-- >>> JDBC Drivers -->
-        <version.com.h2database>2.5.252</version.com.h2database>
+        <version.com.h2database>2.6.260</version.com.h2database>
         <version.org.postgresql>42.7.15</version.org.postgresql>
         <version.org.mariadb.jdbc>4.0.0</version.org.mariadb.jdbc>
         <version.mysql.mysql-connector-j>26.10.0</version.mysql.mysql-connector-j>
