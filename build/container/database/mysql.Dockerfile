@@ -1,3 +1,3 @@
 # MySQL
 # See https://hub.docker.com/_/mysql/tags
-FROM docker.io/mysql:26.10.0@sha256:7b16ec7caa94ca7e92f4c5ec287de69d2e8738db056ceb629022951a6f6d910b
+FROM docker.io/mysql:26.10.0@sha256:fc2e8fbc84d4faa389a761fa6033df1b4a40b21b4dc50b69eb5c2a8b0ac8adc3
